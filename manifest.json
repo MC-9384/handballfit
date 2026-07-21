@@ -1,0 +1,19 @@
+{
+  "name": "HandballFit",
+  "short_name": "HandballFit",
+  "description": "Adaptiver Wochen-Trainingsplaner rund um Handball: feste Einheiten, Spielwochen und passende Gym- & Lauf-Vorschläge",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f5f4",
+  "theme_color": "#16181d",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
