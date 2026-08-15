@@ -1,7 +1,7 @@
 {
   "name": "HandballFit",
   "short_name": "HandballFit",
-  "description": "Adaptiver Wochen-Trainingsplaner rund um Handball: feste Einheiten, Spielwochen und passende Gym- & Lauf-Vorschläge",
+  "description": "Adaptiver Wochen-Trainingsplaner rund um Handball mit Bewegungs-Punktesystem: feste Einheiten, Spielwochen, Gym- & Lauf-Vorschläge, Wochenziel und Markdown-Wochenbericht",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

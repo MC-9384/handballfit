@@ -1,4 +1,4 @@
-const CACHE = "hbfit-v1";
+const CACHE = "hbfit-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
