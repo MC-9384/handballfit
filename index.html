@@ -272,6 +272,20 @@
   }
   .toast.show { opacity: 1; }
 
+  /* Herausforderungen */
+  .chal-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .chal-head .ico { font-size: 1.7rem; flex-shrink: 0; }
+  .chal-head b { font-size: 1rem; display: block; }
+  .chal-head p { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+  .chal-status { font-size: .72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 10px; }
+  .chal-bar-label { font-size: .74rem; color: var(--muted); margin: 10px 0 4px; display: flex; justify-content: space-between; }
+  .chal-rule { font-size: .76rem; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+  .test-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: .84rem; }
+  .test-row:last-child { border-bottom: none; }
+  .test-row .reps { font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .test-row .date { flex: 1; color: var(--muted); font-size: .78rem; }
+  .test-row .del { background: none; border: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 2px 6px; }
+
   /* Tab-Bar */
   nav {
     position: fixed; bottom: 0; left: 0; right: 0;
@@ -284,7 +298,7 @@
     background: none; border: none; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; gap: 2px;
     font-size: .66rem; color: var(--muted); font-family: inherit;
-    padding: 4px 14px; border-radius: 10px;
+    padding: 4px 8px; border-radius: 10px;
   }
   nav button .ico { font-size: 1.25rem; }
   nav button.active { color: var(--accent); }
@@ -368,6 +382,12 @@
     </div>
   </section>
 
+  <!-- TAB: HERAUSFORDERUNGEN -->
+  <section id="tab-challenge" class="hidden">
+    <h2>Herausforderungen</h2>
+    <div id="chalArea"></div>
+  </section>
+
   <!-- TAB: WORKOUTS -->
   <section id="tab-workouts" class="hidden">
     <h2>Trainingsvorschläge · Ziel: fit für Handball</h2>
@@ -429,6 +449,7 @@
 <nav>
   <button data-tab="woche" class="active"><span class="ico">📅</span>Woche</button>
   <button data-tab="punkte"><span class="ico">🏅</span>Punkte</button>
+  <button data-tab="challenge"><span class="ico">🎯</span>Ziele</button>
   <button data-tab="workouts"><span class="ico">💪</span>Workouts</button>
   <button data-tab="verlauf"><span class="ico">📈</span>Verlauf</button>
   <button data-tab="info"><span class="ico">ℹ️</span>Info</button>
@@ -461,6 +482,20 @@
     <div class="dialog-actions">
       <button type="button" class="cancel" id="dlgCancel">Abbrechen</button>
       <button type="button" class="save" id="dlgSave">Speichern</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="chalTestDialog">
+  <div class="dialog-body">
+    <h3>🎯 Klimmzug-Test</h3>
+    <div class="field">
+      <label>Wie viele saubere Klimmzüge am Stück?</label>
+      <input type="number" id="chalTestReps" min="0" max="50" inputmode="numeric">
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="cancel" id="chalTestCancel">Abbrechen</button>
+      <button type="button" class="save" id="chalTestSave">Speichern</button>
     </div>
   </div>
 </dialog>
@@ -541,8 +576,11 @@ const DAY_SHORT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 const KEY = "hbfit-v1";
 let S = load();
 function load() {
-  try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.weeks) return j; } catch (e) {}
-  return { settings: { hbDay: 2, tbDay: 0, ffDay: 4 }, weeks: {} };
+  try {
+    const j = JSON.parse(localStorage.getItem(KEY));
+    if (j && j.weeks) { j.chal = j.chal || {}; return j; }
+  } catch (e) {}
+  return { settings: { hbDay: 2, tbDay: 0, ffDay: 4 }, weeks: {}, chal: {} };
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
 
@@ -1175,13 +1213,237 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
+/* ==================== HERAUSFORDERUNGEN ==================== */
+const CHALLENGE = {
+  id: "klimmzug",
+  icon: "🧗",
+  name: "10 saubere Klimmzüge",
+  goal: "In 6 Wochen zu 10 sauberen Klimmzügen am Stück",
+  target: 10,
+  rule: "Sauber heißt: aus dem toten Hang, ohne Schwung, Kinn über die Stange, kontrolliert absenken. Qualität schlägt Anzahl – lieber eine Wiederholung weniger.",
+  points: { intensity: 3, blocks: 2 },
+  activity: "Klimmzug-Training",
+  weeks: [
+    { title: "Basis schaffen",
+      focus: "Ausgangslage klären und die Schulterblätter arbeiten lassen – die Grundlage jedes sauberen Klimmzugs.",
+      sessions: [
+        { t: "Eingangstest & Hängen", d: "~20 min", items: [["Aufwärmen", "5 min Schultern mobilisieren + Band-Außenrotation"], ["🎯 Eingangstest", "Max. saubere Klimmzüge – Ergebnis oben eintragen!"], ["Dead Hang", "3 × 20–30 s hängen, Schultern aktiv"], ["Scapular Pulls", "3 × 5 – nur die Schulterblätter ziehen"]] },
+        { t: "Negative I", d: "~20 min", items: [["Aufwärmen", "5 min + 2 × 10 s Hang"], ["Negative Klimmzüge", "3 × 3 – hochspringen, 3–5 s langsam ablassen"], ["Rudern", "3 × 8 (Ringe, Tisch- oder Langhantelrudern)"], ["Hollow Body Hold", "3 × 15–20 s"]] },
+        { t: "Zugkraft", d: "~20 min", items: [["Scapular Pulls", "3 × 6"], ["Negative Klimmzüge", "3 × 3"], ["Rudern oder Band-Latzug", "3 × 10"], ["Dead Hang", "2 × 20 s zum Abschluss"]] },
+      ] },
+    { title: "Exzentrik ausbauen",
+      focus: "Langsame Negative sind der stärkste Hebel auf dem Weg zum ersten sauberen Klimmzug.",
+      sessions: [
+        { t: "Negative II", d: "~20 min", items: [["Aufwärmen", "5 min + Scapular Pulls 2 × 5"], ["Negative Klimmzüge", "4 × 3 – jetzt 5 s ablassen"], ["Hollow Body Hold", "3 × 20 s"]] },
+        { t: "Rücken & Schulterschutz", d: "~20 min", items: [["Rudern", "4 × 8, etwas schwerer"], ["Face Pulls / Band-Außenrotation", "3 × 12"], ["Dead Hang aktiv", "3 × 20 s"]] },
+        { t: "Negative + erste Versuche", d: "~20 min", items: [["Negative Klimmzüge", "4 × 3"], ["Band-Klimmzüge", "2 × 5 mit kräftigem Band"], ["Hollow Body Hold", "3 × 20 s"]] },
+      ] },
+    { title: "Band-Klimmzüge",
+      focus: "Volumen sammeln mit Unterstützung – das Band wird von Einheit zu Einheit dünner.",
+      sessions: [
+        { t: "Band-Volumen", d: "~20 min", items: [["Band-Klimmzüge", "4 × 5"], ["Negative Klimmzüge", "2 × 3"], ["Scapular Pulls", "3 × 8"]] },
+        { t: "Rücken & Rumpf", d: "~20 min", items: [["Rudern", "4 × 10"], ["Face Pulls", "3 × 12"], ["Hollow Body Hold", "3 × 25 s"]] },
+        { t: "Dünneres Band", d: "~20 min", items: [["Band-Klimmzüge", "5 × 4 mit dünnerem Band"], ["Versuch ohne Band", "1–2 saubere Versuche – nur wenn frisch!"], ["Dead Hang", "2 × 25 s"]] },
+      ] },
+    { title: "Erste saubere Wiederholungen",
+      focus: "Einzelwiederholungen mit viel Pause – jede einzelne technisch perfekt, kein Schwung.",
+      sessions: [
+        { t: "Cluster-Singles", d: "~25 min", items: [["Aufwärmen", "5 min + 2 leichte Band-Klimmzüge"], ["Klimmzug-Singles", "6–10 × 1, je 45–60 s Pause"], ["Band-Klimmzüge", "2 × 5 zum Auffüllen"]] },
+        { t: "Kraft & Rumpf", d: "~20 min", items: [["Rudern", "4 × 8 schwer"], ["Negative Klimmzüge", "2 × 3"], ["Core-Zirkel", "Plank / Side Plank / Dead Bug à 30 s"]] },
+        { t: "Doppel", d: "~20 min", items: [["Klimmzüge", "5 × 2 (oder 8 × 1)"], ["Band-Klimmzüge", "2 × 5"], ["Dead Hang", "2 × 30 s"]] },
+      ] },
+    { title: "Volumen aufbauen",
+      focus: "Mehrere submaximale Sätze – immer 1–2 Wiederholungen im Tank lassen.",
+      sessions: [
+        { t: "Submaximale Sätze", d: "~25 min", items: [["Klimmzüge", "5 Sätze mit ~60 % deines Bestwerts, 2–3 min Pause"], ["Scapular Pulls", "2 × 8"]] },
+        { t: "Rücken & Rumpf", d: "~20 min", items: [["Rudern", "4 × 10"], ["Face Pulls", "3 × 12"], ["Hollow Body Hold", "3 × 25 s"]] },
+        { t: "Leiter + Zwischentest", d: "~25 min", items: [["Klimmzug-Leiter", "1-2-3-1-2-3, kurze Pausen"], ["🎯 Zwischentest", "Max-Versuch – Ergebnis oben eintragen"]] },
+      ] },
+    { title: "Testwoche",
+      focus: "Frisch werden und abliefern: wenig Volumen, viel Spannung – dann der große Test.",
+      sessions: [
+        { t: "Locker bleiben", d: "~20 min", items: [["Klimmzüge", "3 Sätze à ~50 %, technisch perfekt"], ["Mobility", "10 min Schulter & Lat"]] },
+        { t: "Aktivierung", d: "~10 min", items: [["Dead Hang", "2 × 20 s"], ["Scapular Pulls", "2 × 5"], ["Einzelne Klimmzüge", "1–2 Stück – frisch bleiben"]] },
+        { t: "🎯 Finaler Test", d: "~20 min", items: [["Gut aufwärmen", "10 min inkl. 2–3 leichten Klimmzügen"], ["Finaler Test", "10 saubere Klimmzüge am Stück – du schaffst das! 💪"], ["Ergebnis eintragen", "oben über den Test-Button"]] },
+      ] },
+  ],
+};
+
+let openChalWeek = {};
+let openChalSess = {};
+
+function chalState() {
+  if (!S.chal[CHALLENGE.id]) S.chal[CHALLENGE.id] = { start: null, st: {}, tests: [] };
+  return S.chal[CHALLENGE.id];
+}
+
+function renderChallenge() {
+  const c = CHALLENGE;
+  const st = chalState();
+  const best = st.tests.reduce((m, t) => Math.max(m, t.reps), 0);
+  const totalSess = c.weeks.reduce((s, w) => s + w.sessions.length, 0);
+  const doneSess = Object.keys(st.st).length;
+  let curWk = -1;
+  if (st.start) {
+    curWk = Math.min(c.weeks.length - 1,
+      Math.max(0, Math.floor((Date.now() - parseIso(st.start).getTime()) / 604800000)));
+  }
+
+  let html = '<div class="card">';
+  html += '<div class="chal-head"><div class="ico">' + c.icon + '</div><div><b>' + esc(c.name) + '</b><p>' + esc(c.goal) + '</p></div></div>';
+  if (st.start) {
+    html += '<div class="chal-status">' + (best >= c.target
+      ? "🎉 Herausforderung geschafft!"
+      : "Woche " + (curWk + 1) + " von " + c.weeks.length + " · gestartet am " + fmtLong(parseIso(st.start))) + '</div>';
+  }
+  html += '<div class="chal-bar-label"><span>Bestwert</span><span><b>' + best + '</b> / ' + c.target + ' Klimmzüge</span></div>';
+  html += '<div class="bar"><i style="width:' + Math.min(100, Math.round(best / c.target * 100)) + '%"></i></div>';
+  html += '<div class="chal-bar-label"><span>Einheiten</span><span><b>' + doneSess + '</b> / ' + totalSess + '</span></div>';
+  html += '<div class="bar"><i style="width:' + Math.round(doneSess / totalSess * 100) + '%"></i></div>';
+  html += '<p class="chal-rule">' + esc(c.rule) + '</p>';
+  if (!st.start) {
+    html += '<button class="btn" id="chalStart" style="margin-top:12px;">🚀 Herausforderung starten</button>';
+  } else {
+    html += '<button class="btn secondary" id="chalTest" style="margin-top:12px;">🎯 Test eintragen: Wie viele schaffst du?</button>';
+  }
+  html += '</div>';
+
+  if (st.tests.length) {
+    html += '<h2>Tests</h2><div class="card">';
+    for (let i = st.tests.length - 1; i >= 0; i--) {
+      const t = st.tests[i];
+      html += '<div class="test-row"><span class="reps">' + t.reps + ' Wdh.</span>' +
+        '<span class="date">' + fmtLong(parseIso(t.date)) + (t.reps >= c.target ? " · 🎉" : "") + '</span>' +
+        '<button class="del" data-test="' + i + '" aria-label="Löschen">🗑</button></div>';
+    }
+    html += '</div>';
+  }
+
+  html += '<h2>Programm · 3 kurze Einheiten pro Woche</h2>';
+  if (!st.start) html += '<div class="hint-card">Starte die Herausforderung, um Einheiten abzuhaken. Die Einheiten sind kurz – sie passen gut an Tabata, Functional Fit oder einen Ruhetag.</div>';
+  c.weeks.forEach((w, wi) => {
+    const isCur = wi === curWk;
+    const open = openChalWeek[wi] !== undefined ? openChalWeek[wi] : (st.start ? isCur : wi === 0);
+    const wDone = w.sessions.filter((s, si) => st.st["w" + wi + "s" + si]).length;
+    html += '<div class="day' + (isCur ? " today" : "") + '">';
+    html += '<div class="day-head" data-cw="' + wi + '" style="cursor:pointer;"><span class="dn">Woche ' + (wi + 1) + '</span><span class="dd">' + esc(w.title) + ' · ' + wDone + '/' + w.sessions.length + '</span>';
+    if (isCur) html += '<span class="today-tag">Aktuell</span>';
+    html += '</div>';
+    if (open) {
+      html += '<div class="ruhe-row">' + esc(w.focus) + '</div>';
+      w.sessions.forEach((s, si) => {
+        const sid = "w" + wi + "s" + si;
+        const sdone = !!st.st[sid];
+        html += '<div class="sess' + (sdone ? " done" : "") + '">';
+        html += '<div class="sess-main">';
+        html += '<span class="sess-badge b-gym">' + (si + 1) + '</span>';
+        html += '<div class="sess-info" data-copen="' + sid + '"><div class="t">' + esc(s.t) + '</div><div class="d">' + esc(s.d) + '</div></div>';
+        if (st.start) html += '<div class="sess-actions"><button class="b-done" data-chk="' + sid + '" title="Erledigt">✓</button></div>';
+        html += '</div>';
+        if (openChalSess[sid]) {
+          html += '<div class="sess-detail"><ul>' +
+            s.items.map(x => '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>').join('') +
+            '</ul></div>';
+        }
+        html += '</div>';
+      });
+    }
+    html += '</div>';
+  });
+
+  if (st.start) {
+    html += '<button class="alt-btn" id="chalReset" style="margin-top:4px;">Herausforderung zurücksetzen</button>';
+  }
+
+  const area = document.getElementById("chalArea");
+  area.innerHTML = html;
+
+  const startBtn = document.getElementById("chalStart");
+  if (startBtn) startBtn.onclick = () => {
+    chalState().start = isoDate(new Date());
+    save(); renderChallenge();
+    toast("🚀 Los geht's – 6 Wochen bis zu 10 Klimmzügen!");
+  };
+  const testBtn = document.getElementById("chalTest");
+  if (testBtn) testBtn.onclick = () => {
+    document.getElementById("chalTestReps").value = "";
+    chalTestDlg.showModal();
+  };
+  const resetBtn = document.getElementById("chalReset");
+  if (resetBtn) resetBtn.onclick = () => {
+    if (confirm("Herausforderung wirklich zurücksetzen? Start, Häkchen und Tests werden gelöscht (Punkte-Einträge der Challenge ebenfalls).")) {
+      entries = entries.filter(e => !(e.auto && e.auto.indexOf("chal:" + CHALLENGE.id) === 0));
+      BT.save();
+      delete S.chal[CHALLENGE.id];
+      openChalWeek = {}; openChalSess = {};
+      save(); renderChallenge(); renderPunkte(); renderWoche(); renderVerlauf();
+    }
+  };
+  area.querySelectorAll("[data-cw]").forEach(el => {
+    el.onclick = () => {
+      const wi = parseInt(el.dataset.cw, 10);
+      const st2 = chalState();
+      const isCur = st2.start ? wi === Math.min(CHALLENGE.weeks.length - 1, Math.max(0, Math.floor((Date.now() - parseIso(st2.start).getTime()) / 604800000))) : wi === 0;
+      const cur = openChalWeek[wi] !== undefined ? openChalWeek[wi] : isCur;
+      openChalWeek[wi] = !cur;
+      renderChallenge();
+    };
+  });
+  area.querySelectorAll("[data-copen]").forEach(el => {
+    el.onclick = () => { openChalSess[el.dataset.copen] = !openChalSess[el.dataset.copen]; renderChallenge(); };
+  });
+  area.querySelectorAll("[data-chk]").forEach(b => {
+    b.onclick = () => {
+      const sid = b.dataset.chk;
+      const st2 = chalState();
+      const autoKey = "chal:" + CHALLENGE.id + ":" + sid;
+      entries = entries.filter(e => e.auto !== autoKey);
+      if (st2.st[sid]) {
+        delete st2.st[sid];
+      } else {
+        st2.st[sid] = isoDate(new Date());
+        entries.push({
+          id: Date.now(), date: st2.st[sid], activity: CHALLENGE.activity,
+          blocks: CHALLENGE.points.blocks, intensity: CHALLENGE.points.intensity, auto: autoKey,
+        });
+        toast("+" + (CHALLENGE.points.blocks * CHALLENGE.points.intensity) + " Punkte 💪");
+      }
+      BT.save(); save();
+      renderChallenge(); renderPunkte(); renderWoche(); renderVerlauf();
+    };
+  });
+  area.querySelectorAll("[data-test]").forEach(b => {
+    b.onclick = () => {
+      const i = parseInt(b.dataset.test, 10);
+      const st2 = chalState();
+      if (confirm("Test vom " + fmtLong(parseIso(st2.tests[i].date)) + " (" + st2.tests[i].reps + " Wdh.) löschen?")) {
+        st2.tests.splice(i, 1);
+        save(); renderChallenge();
+      }
+    };
+  });
+}
+
+const chalTestDlg = document.getElementById("chalTestDialog");
+document.getElementById("chalTestCancel").addEventListener("click", () => chalTestDlg.close());
+document.getElementById("chalTestSave").addEventListener("click", () => {
+  const reps = parseInt(document.getElementById("chalTestReps").value, 10);
+  if (isNaN(reps) || reps < 0) { toast("Bitte Anzahl eintragen"); return; }
+  chalState().tests.push({ date: isoDate(new Date()), reps });
+  save();
+  chalTestDlg.close();
+  renderChallenge();
+  toast(reps >= CHALLENGE.target ? "🎉 " + CHALLENGE.target + " Klimmzüge – Herausforderung geschafft!" : "Test gespeichert: " + reps + " Wdh. 💪");
+});
+
 /* ---------- Tabs & Setup-Events ---------- */
 document.querySelectorAll("nav button").forEach(b => {
   b.onclick = () => {
     document.querySelectorAll("nav button").forEach(x => x.classList.toggle("active", x === b));
-    ["woche", "punkte", "workouts", "verlauf", "info"].forEach(t =>
+    ["woche", "punkte", "challenge", "workouts", "verlauf", "info"].forEach(t =>
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== b.dataset.tab));
     if (b.dataset.tab === "punkte") renderPunkte();
+    if (b.dataset.tab === "challenge") renderChallenge();
   };
 });
 document.getElementById("wPrev").onclick = () => { weekOffset--; openSess = {}; renderWoche(); renderPunkte(); };
@@ -1211,6 +1473,7 @@ document.getElementById("btnReset").onclick = () => {
 renderSettings();
 renderWoche();
 renderPunkte();
+renderChallenge();
 renderWorkouts();
 renderVerlauf();
 
