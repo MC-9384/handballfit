@@ -915,13 +915,16 @@ const INTENSITIES = new Proxy({}, { get: (_, key) => levelOf(Number(key)) });
 function r2(n) { return Math.round(n * 100) / 100; }
 function fmtPts(n) { return r2(n).toString().replace(".", ","); }
 const QUICK_ACTIVITIES = [
-  { name: "Spazieren gehen", emoji: "🚶", intensity: 1.00, blocks: 2 },
-  { name: "Rad zur Arbeit",  emoji: "🚴", intensity: 1.72, blocks: 2 },
-  { name: "Laufen im Wald",  emoji: "🏃", intensity: 2.00, blocks: 3 },
-  { name: "Functional Fit",  emoji: "💪", intensity: 2.28, blocks: 4 },
-  { name: "Tabata",          emoji: "🔥", intensity: 2.57, blocks: 4 },
-  { name: "Handball",        emoji: "🤾", intensity: 1.72, blocks: 6 },
-  { name: "Sonstiges …",     emoji: "➕", intensity: 1.72, blocks: 2 },
+  { name: "Spazierengehen",              emoji: "🚶", intensity: 1.00, blocks: 2 },
+  { name: "Lockeres Handballtraining",   emoji: "🤾", intensity: 1.72, blocks: 6 },
+  { name: "Lockeres Fahrradfahren",      emoji: "🚴", intensity: 1.72, blocks: 2 },
+  { name: "Lockeres Joggen",             emoji: "🏃", intensity: 2.00, blocks: 3 },
+  { name: "Functional Fitness",          emoji: "💪", intensity: 2.28, blocks: 4 },
+  { name: "Tabata",                      emoji: "🔥", intensity: 2.57, blocks: 4 },
+  { name: "Intensives Fahrradfahren",    emoji: "🚵", intensity: 2.85, blocks: 2 },
+  { name: "Intensives Joggen",           emoji: "🏃‍♂️", intensity: 3.00, blocks: 3 },
+  { name: "Intensives Handballtraining (Wettkampfspiel)", emoji: "🏆", intensity: 3.43, blocks: 4 },
+  { name: "Sonstiges …",                 emoji: "➕", intensity: 1.72, blocks: 2 },
 ];
 
 // Gleiche localStorage-Schlüssel wie der frühere Bewegungstracker (gleiche Domain) —
