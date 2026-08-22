@@ -436,7 +436,7 @@
     </div>
     <h2>Punktesystem</h2>
     <div class="card">
-      <p class="info-p">Jede Aktivität zählt: <b>15-Minuten-Blöcke × Intensität (1–4)</b> ergeben Punkte für dein Wochenziel. Hakst du eine Plan-Einheit ab (✓), werden die Punkte automatisch gutgeschrieben (⚡). Zusätzliche Bewegung (Spazieren, Rad zur Arbeit …) trägst du im Punkte-Tab ein. Am Ende der Woche exportierst du dort den Wochenbericht als Markdown fürs Second Brain.</p>
+      <p class="info-p">Jede Aktivität zählt: <b>15-Minuten-Blöcke × Punkte pro Block</b> (nach MET-Wert, ca. 1,0 bis 3,4) ergeben Punkte für dein Wochenziel. Hakst du eine Plan-Einheit ab (✓), werden die Punkte automatisch gutgeschrieben (⚡). Zusätzliche Bewegung (Spazieren, Rad zur Arbeit …) trägst du im Punkte-Tab ein. Am Ende der Woche exportierst du dort den Wochenbericht als Markdown fürs Second Brain.</p>
     </div>
     <h2>Daten</h2>
     <div class="card">
@@ -756,7 +756,7 @@ function renderWoche() {
   document.getElementById("progNum").textContent = done + "/" + total;
   document.getElementById("progBar").style.width = (total ? Math.round(done / total * 100) : 0) + "%";
   document.getElementById("progLabel").textContent =
-    "Einheiten erledigt · " + weekPoints(mon) + " / " + BT.goal() + " Punkte";
+    "Einheiten erledigt · " + fmtPts(weekPoints(mon)) + " / " + BT.goal() + " Punkte";
 
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const sidMeta = {};
@@ -878,7 +878,7 @@ function renderVerlauf() {
     const sunIso = isoDate(sun);
     const wpts = entries.filter(e => e.date >= wk.mon && e.date <= sunIso)
       .reduce((s2, e) => s2 + e.blocks * e.intensity, 0);
-    html += '<div class="hist-row"><div><div class="wk">' + esc(key.replace("-W", " · KW ")) + '</div><div class="range">' + fmtDate(mon) + "–" + fmtDate(sun) + " · " + wpts + ' P.</div></div>';
+    html += '<div class="hist-row"><div><div class="wk">' + esc(key.replace("-W", " · KW ")) + '</div><div class="range">' + fmtDate(mon) + "–" + fmtDate(sun) + " · " + fmtPts(wpts) + ' P.</div></div>';
     html += '<div class="bar"><i style="width:' + pct + '%;display:block;height:100%;background:var(--accent);border-radius:6px;"></i></div>';
     html += '<div class="cnt">' + done + "/" + total + "</div></div>";
   }
@@ -899,20 +899,29 @@ function renderSettings() {
 }
 
 /* ==================== PUNKTE (ehem. Bewegungstracker) ==================== */
-const INTENSITIES = {
-  1: { name: "Leicht",        color: "var(--int1)" },
-  2: { name: "Moderat",       color: "var(--int2)" },
-  3: { name: "Intensiv",      color: "var(--int3)" },
-  4: { name: "Sehr intensiv", color: "var(--int4)" },
-};
+/* Punkte pro 15-min-Block = MET / 3,5 (MET-Tabelle vom 22.08.2026).
+   e.intensity speichert diesen Wert direkt (kann Dezimalzahlen enthalten). */
+const INTENSITY_LEVELS = [
+  { max: 1.61, name: "Leicht",        color: "var(--int1)" },
+  { max: 2.22, name: "Moderat",       color: "var(--int2)" },
+  { max: 2.82, name: "Intensiv",      color: "var(--int3)" },
+  { max: Infinity, name: "Sehr intensiv", color: "var(--int4)" },
+];
+function levelOf(intensity) {
+  return INTENSITY_LEVELS.find(l => intensity <= l.max) || INTENSITY_LEVELS[INTENSITY_LEVELS.length - 1];
+}
+// Kompatibel zu bisherigen Aufrufstellen INTENSITIES[e.intensity].{name,color}
+const INTENSITIES = new Proxy({}, { get: (_, key) => levelOf(Number(key)) });
+function r2(n) { return Math.round(n * 100) / 100; }
+function fmtPts(n) { return r2(n).toString().replace(".", ","); }
 const QUICK_ACTIVITIES = [
-  { name: "Spazieren gehen", emoji: "🚶", intensity: 1, blocks: 2 },
-  { name: "Rad zur Arbeit",  emoji: "🚴", intensity: 2, blocks: 2 },
-  { name: "Laufen im Wald",  emoji: "🏃", intensity: 3, blocks: 3 },
-  { name: "Functional Fit",  emoji: "💪", intensity: 3, blocks: 4 },
-  { name: "Tabata",          emoji: "🔥", intensity: 4, blocks: 4 },
-  { name: "Handball",        emoji: "🤾", intensity: 4, blocks: 6 },
-  { name: "Sonstiges …",     emoji: "➕", intensity: 2, blocks: 2 },
+  { name: "Spazieren gehen", emoji: "🚶", intensity: 1.00, blocks: 2 },
+  { name: "Rad zur Arbeit",  emoji: "🚴", intensity: 1.72, blocks: 2 },
+  { name: "Laufen im Wald",  emoji: "🏃", intensity: 2.00, blocks: 3 },
+  { name: "Functional Fit",  emoji: "💪", intensity: 2.28, blocks: 4 },
+  { name: "Tabata",          emoji: "🔥", intensity: 2.57, blocks: 4 },
+  { name: "Handball",        emoji: "🤾", intensity: 1.72, blocks: 6 },
+  { name: "Sonstiges …",     emoji: "➕", intensity: 1.72, blocks: 2 },
 ];
 
 // Gleiche localStorage-Schlüssel wie der frühere Bewegungstracker (gleiche Domain) —
@@ -920,7 +929,7 @@ const QUICK_ACTIVITIES = [
 const BT = {
   load() { try { return JSON.parse(localStorage.getItem("bt_entries")) || []; } catch (e) { return []; } },
   save() { localStorage.setItem("bt_entries", JSON.stringify(entries)); },
-  goal() { return parseInt(localStorage.getItem("bt_goal"), 10) || 80; },
+  goal() { return parseInt(localStorage.getItem("bt_goal"), 10) || 35; },
   setGoal(g) { localStorage.setItem("bt_goal", String(g)); },
 };
 let entries = BT.load();
@@ -945,23 +954,23 @@ function weekEntriesFor(mon) {
     .filter(e => e.date >= start && e.date <= end)
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
 }
-function weekPoints(mon) { return weekEntriesFor(mon).reduce((s, e) => s + e.blocks * e.intensity, 0); }
+function weekPoints(mon) { return r2(weekEntriesFor(mon).reduce((s, e) => s + e.blocks * e.intensity, 0)); }
 
 /* Punkte-Wert einer Plan-Einheit (Blöcke à 15 min × Intensität) */
 function sessionPoints(s, info) {
   if (s.kind === "fix") {
     const fix = {
-      tabata:     { intensity: 4, blocks: 4 },
-      handball:   { intensity: 4, blocks: 6 },
-      functional: { intensity: 3, blocks: 4 },
-      spiel:      { intensity: 4, blocks: 4 },
+      tabata:     { intensity: 2.57, blocks: 4 },
+      handball:   { intensity: 1.72, blocks: 6 },
+      functional: { intensity: 2.28, blocks: 4 },
+      spiel:      { intensity: 3.43, blocks: 4 },
     };
-    return fix[s.sid] || { intensity: 3, blocks: 4 };
+    return fix[s.sid] || { intensity: 2.28, blocks: 4 };
   }
   const nums = (info.wo.dur.match(/\d+/g) || ["30"]).map(Number);
   const min = nums.reduce((a, b) => a + b, 0) / nums.length;
-  const intMap = { gym: 3, lauf: 3, ath: 4, regen: 1 };
-  return { intensity: intMap[info.wo.cat] || 2, blocks: Math.max(1, Math.round(min / 15)) };
+  const intMap = { gym: 2.28, lauf: 2.50, ath: 3.43, regen: 1.00 };
+  return { intensity: intMap[info.wo.cat] || 1.72, blocks: Math.max(1, Math.round(min / 15)) };
 }
 
 /* Beim Abhaken im Wochenplan Punkte-Eintrag anlegen bzw. wieder entfernen */
@@ -991,9 +1000,9 @@ function renderPunkte() {
   document.getElementById("goalVal").textContent = BT.goal();
 
   const list = weekEntriesFor(mon);
-  const points = list.reduce((s, e) => s + e.blocks * e.intensity, 0);
+  const points = r2(list.reduce((s, e) => s + e.blocks * e.intensity, 0));
   const blocks = list.reduce((s, e) => s + e.blocks, 0);
-  document.getElementById("btPoints").textContent = points;
+  document.getElementById("btPoints").textContent = fmtPts(points);
   document.getElementById("btStats").textContent = list.length
     ? list.length + " Einheiten · " + fmtDuration(blocks) + " aktiv"
     : "Noch keine Aktivität";
@@ -1016,7 +1025,7 @@ function renderPunkte() {
     div.innerHTML =
       '<div class="dot" style="background:' + INTENSITIES[e.intensity].color + '"></div>' +
       '<div class="info"><b></b><span></span></div>' +
-      '<div class="pts">' + (e.blocks * e.intensity) + ' P.</div>' +
+      '<div class="pts">' + fmtPts(e.blocks * e.intensity) + ' P.</div>' +
       '<button class="del" aria-label="Löschen">🗑</button>';
     div.querySelector("b").textContent = (e.auto ? "⚡ " : "") + e.activity;
     div.querySelector("span").textContent =
@@ -1036,14 +1045,20 @@ const quickGrid = document.getElementById("quickGrid");
 for (const a of QUICK_ACTIVITIES) {
   const btn = document.createElement("button");
   btn.innerHTML = '<span class="emoji">' + a.emoji + '</span><span><span class="label"></span>' +
-    '<span class="meta">' + INTENSITIES[a.intensity].name + " · " + a.intensity + " P./Block</span></span>";
+    '<span class="meta">' + INTENSITIES[a.intensity].name + " · " + fmtPts(a.intensity) + " P./Block</span></span>";
   btn.querySelector(".label").textContent = a.name;
   btn.addEventListener("click", () => openEntryDialog(a));
   quickGrid.appendChild(btn);
 }
 
 const entryDlg = document.getElementById("entryDialog");
-let dlgState = { blocks: 2, intensity: 2 };
+const INTENSITY_PRESETS = [
+  { value: 1.00, name: "Leicht" },
+  { value: 1.72, name: "Moderat" },
+  { value: 2.28, name: "Intensiv" },
+  { value: 3.43, name: "Sehr intensiv" },
+];
+let dlgState = { blocks: 2, intensity: 1.72 };
 
 function openEntryDialog(a) {
   dlgState = { blocks: a.blocks, intensity: a.intensity };
@@ -1067,16 +1082,16 @@ function renderDlg() {
   document.getElementById("dlgMinutesLabel").textContent = fmtDuration(dlgState.blocks);
   const row = document.getElementById("intRow");
   row.innerHTML = "";
-  for (const [val, meta] of Object.entries(INTENSITIES)) {
+  for (const p of INTENSITY_PRESETS) {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = Number(val) === dlgState.intensity ? "sel" : "";
-    b.innerHTML = "<b>" + val + "</b>" + meta.name;
-    b.addEventListener("click", () => { dlgState.intensity = Number(val); renderDlg(); });
+    b.className = p.value === dlgState.intensity ? "sel" : "";
+    b.innerHTML = "<b>" + p.value.toFixed(2).replace(".", ",") + "</b>" + p.name;
+    b.addEventListener("click", () => { dlgState.intensity = p.value; renderDlg(); });
     row.appendChild(b);
   }
   document.getElementById("dlgPreview").textContent =
-    "= " + (dlgState.blocks * dlgState.intensity) + " Punkte";
+    "= " + fmtPts(dlgState.blocks * dlgState.intensity) + " Punkte";
 }
 
 document.getElementById("blockMinus").addEventListener("click", () => {
@@ -1099,7 +1114,7 @@ document.getElementById("dlgSave").addEventListener("click", () => {
   entryDlg.close();
   weekOffset += Math.round((mondayOf(parseIso(date)) - viewMonday()) / 604800000);
   renderPunkte(); renderWoche(); renderVerlauf();
-  toast("+" + (dlgState.blocks * dlgState.intensity) + " Punkte 💪");
+  toast("+" + fmtPts(dlgState.blocks * dlgState.intensity) + " Punkte 💪");
 });
 
 /* ---------- Ziel-Dialog ---------- */
@@ -1120,13 +1135,13 @@ function buildMarkdown() {
   const { y, w } = isoWeek(mon);
   const sun = new Date(mon); sun.setDate(sun.getDate() + 6);
   const list = weekEntriesFor(mon);
-  const points = list.reduce((s, e) => s + e.blocks * e.intensity, 0);
+  const points = r2(list.reduce((s, e) => s + e.blocks * e.intensity, 0));
   const blocks = list.reduce((s, e) => s + e.blocks, 0);
   const goal = BT.goal();
 
   let md = "# Wochenbericht Bewegung – KW " + w + "/" + y + "\n\n";
   md += "**Zeitraum:** " + fmtLong(mon) + " – " + fmtLong(sun) + "\n";
-  md += "**Gesamtpunkte:** " + points + (goal ? " / " + goal + " (" + Math.round(points / goal * 100) + " %)" : "") + "\n";
+  md += "**Gesamtpunkte:** " + fmtPts(points) + (goal ? " / " + goal + " (" + Math.round(points / goal * 100) + " %)" : "") + "\n";
   md += "**Aktive Zeit:** " + fmtDuration(blocks) + " · **Einheiten:** " + list.length + "\n";
 
   const key = weekKeyOf(mon);
@@ -1149,8 +1164,8 @@ function buildMarkdown() {
     for (const e of list) {
       const d = parseIso(e.date);
       md += "| " + weekdayName(d) + " | " + fmtDate(d) + " | " + e.activity + " | " +
-        fmtDuration(e.blocks) + " | " + INTENSITIES[e.intensity].name + " (" + e.intensity + ") | " +
-        (e.blocks * e.intensity) + " |\n";
+        fmtDuration(e.blocks) + " | " + INTENSITIES[e.intensity].name + " (" + fmtPts(e.intensity) + ") | " +
+        fmtPts(e.blocks * e.intensity) + " |\n";
     }
 
     md += "\n## Punkte nach Aktivität\n\n";
@@ -1163,7 +1178,7 @@ function buildMarkdown() {
     }
     md += "| Aktivität | Einheiten | Zeit | Punkte |\n|---|---|---|---|\n";
     for (const [act, v] of Object.entries(byAct).sort((a, b) => b[1].pts - a[1].pts)) {
-      md += "| " + act + " | " + v.n + " | " + fmtDuration(v.blocks) + " | " + v.pts + " |\n";
+      md += "| " + act + " | " + v.n + " | " + fmtDuration(v.blocks) + " | " + fmtPts(v.pts) + " |\n";
     }
   } else {
     md += "*Keine Einheiten in dieser Woche erfasst.*\n";
@@ -1221,7 +1236,7 @@ const CHALLENGE = {
   goal: "In 6 Wochen zu 10 sauberen Klimmzügen am Stück",
   target: 10,
   rule: "Sauber heißt: aus dem toten Hang, ohne Schwung, Kinn über die Stange, kontrolliert absenken. Qualität schlägt Anzahl – lieber eine Wiederholung weniger.",
-  points: { intensity: 3, blocks: 2 },
+  points: { intensity: 2.28, blocks: 2 },
   activity: "Klimmzug-Training",
   weeks: [
     { title: "Basis schaffen",
@@ -1406,7 +1421,7 @@ function renderChallenge() {
           id: Date.now(), date: st2.st[sid], activity: CHALLENGE.activity,
           blocks: CHALLENGE.points.blocks, intensity: CHALLENGE.points.intensity, auto: autoKey,
         });
-        toast("+" + (CHALLENGE.points.blocks * CHALLENGE.points.intensity) + " Punkte 💪");
+        toast("+" + fmtPts(CHALLENGE.points.blocks * CHALLENGE.points.intensity) + " Punkte 💪");
       }
       BT.save(); save();
       renderChallenge(); renderPunkte(); renderWoche(); renderVerlauf();
