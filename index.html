@@ -301,7 +301,49 @@
     padding: 4px 8px; border-radius: 10px;
   }
   nav button .ico { font-size: 1.25rem; }
-  nav button.active { color: var(--accent); }
+  nav button.active { color: var(--accent); }  /* Monats- und Jahresbilanz */
+  .mrow { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: .76rem; }
+  .mrow .mn { width: 32px; color: var(--muted); flex-shrink: 0; }
+  .mrow .mn.wide { width: 118px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mrow .mbar { flex: 1; height: 9px; background: var(--bg); border-radius: 5px; overflow: hidden; }
+  .mrow .mbar i { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+  .mrow .mv { width: 48px; text-align: right; font-weight: 700; font-size: .72rem; }
+  .mrow.cur .mn, .mrow.cur .mv { color: var(--accent); }
+  .year-sum { font-size: .72rem; color: var(--muted); margin-top: 10px; }
+  .week-nav button:disabled { opacity: .25; }
+  /* Eintrags-Dialog */
+  .field select {
+    width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 10px;
+    font-size: .95rem; background: var(--bg); color: var(--text); font-family: inherit;
+  }
+  .int-custom { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .int-custom input { width: 110px; }
+  .int-custom span { font-size: .72rem; color: var(--muted); }
+  .dialog-actions .del-btn {
+    flex: 0 0 52px; background: var(--bg); color: var(--muted); font-size: 1.05rem;
+  }
+  .entry .info { cursor: pointer; }
+  /* Belastung & Regeneration */
+  .regen-card { margin-bottom: 12px; }
+  .regen-head { display: flex; justify-content: space-between; align-items: baseline; font-size: .9rem; }
+  .regen-head span { font-size: .74rem; color: var(--muted); font-weight: 600; }
+  .load-row { display: flex; gap: 6px; margin: 12px 0 4px; }
+  .load-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .load-bar { width: 100%; height: 44px; background: var(--bg); border-radius: 5px; display: flex; align-items: flex-end; overflow: hidden; }
+  .load-bar i { display: block; width: 100%; border-radius: 5px 5px 0 0; }
+  .load-bar i.l0 { background: var(--border); }
+  .load-bar i.l1 { background: var(--int1); }
+  .load-bar i.l2 { background: var(--int3); }
+  .load-bar i.l3 { background: var(--int4); }
+  .load-col span { font-size: .68rem; color: var(--muted); }
+  .regen-notes { margin-top: 8px; }
+  .regen-notes .rn { font-size: .78rem; padding: 3px 0; }
+  .setup-days { margin-top: 10px; border-top: 1px solid var(--bg); padding-top: 4px; }
+  .setup-days select:disabled { opacity: .4; }
+  .setup-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-size: .7rem; color: var(--muted); }
+  .link-btn { background: none; border: none; color: var(--accent); font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer; padding: 2px 0; }
+  .sess-info .sp { color: var(--accent); font-weight: 700; }
+
 </style>
 </head>
 <body>
@@ -346,8 +388,16 @@
             </select>
           </div>
         </div>
+        <div class="setup-days">
+          <div class="setup-row"><span style="width:110px;">Handball am</span><select id="cfgHbDay"></select></div>
+          <div class="setup-row"><span style="width:110px;">Tabata am</span><select id="cfgTbDay"></select></div>
+          <div class="setup-row"><span style="width:110px;">Functional am</span><select id="cfgFfDay"></select></div>
+          <div class="setup-foot"><span id="cfgDaysHint"></span><button type="button" class="link-btn hidden" id="cfgDaysReset">↺ Standardtage</button></div>
+        </div>
       </div>
     </div>
+
+    <div class="card regen-card" id="regenCard"></div>
 
     <div id="hintArea"></div>
     <div id="dayList"></div>
@@ -374,7 +424,7 @@
 
     <h2>Einträge dieser Woche</h2>
     <div id="entryList"></div>
-    <p class="muted" style="font-size:.72rem;margin-top:6px;">⚡ = automatisch aus dem Wochenplan übernommen</p>
+    <p class="muted" style="font-size:.72rem;margin-top:6px;">Eintrag antippen zum Bearbeiten · ⚡ = automatisch aus dem Wochenplan · ✎ = von Hand angepasst</p>
 
     <div class="export-row">
       <button class="btn secondary" id="copyBtn">📋 Kopieren</button>
@@ -397,7 +447,27 @@
 
   <!-- TAB: VERLAUF -->
   <section id="tab-verlauf" class="hidden">
-    <h2>Bilanz</h2>
+    <div class="week-nav">
+      <button id="yPrev">‹</button>
+      <div class="week-label"><b id="yTitle"></b><span id="ySub">Kalenderjahr</span></div>
+      <button id="yNext">›</button>
+    </div>
+    <div class="stat-row">
+      <div class="card"><div class="num" id="yPts">0</div><div class="lbl">Punkte</div></div>
+      <div class="card"><div class="num" id="yAvg">0</div><div class="lbl">Ø / Woche</div></div>
+      <div class="card"><div class="num" id="yUnits">0</div><div class="lbl">Einheiten</div></div>
+    </div>
+
+    <h2>Punkte pro Monat</h2>
+    <div class="card">
+      <div id="monthChart"></div>
+      <div class="year-sum" id="yearSum"></div>
+    </div>
+
+    <h2>Häufigste Aktivitäten</h2>
+    <div class="card" id="actList"></div>
+
+    <h2>Trainingsplan gesamt</h2>
     <div class="stat-row">
       <div class="card"><div class="num" id="stWeeks">0</div><div class="lbl">Wochen</div></div>
       <div class="card"><div class="num" id="stDone">0</div><div class="lbl">Einheiten</div></div>
@@ -425,10 +495,12 @@
     <div class="card">
       <p class="info-p"><b>Normale Woche:</b> Tabata (Mo) · Handball (Mi) · Functional Fit (Fr) · Lauf oder Gym am Wochenende.</p>
       <p class="info-p"><b>Spielwoche:</b> Am Tag vor dem Spiel nicht ausbelasten, kurze Aktivierung; am Tag danach aktive Regeneration.</p>
+      <p class="info-p"><b>Regeneration:</b> Die App rechnet für jeden Tag die geplante Belastung in Punkten aus. Nach einem sehr harten Tag (ab 12 P., z. B. Spiel) oder zwei belastenden Tagen in Folge (zusammen ab 18 P.) setzt sie automatisch eine lockere Regenerationseinheit. Zusätzlich bleibt ein Tag pro Woche als echter <b>Ruhetag</b> frei – der freie Tag nach der höchsten Belastung. Regenerationseinheiten zählen nicht in den Fortschrittsbalken, bringen abgehakt aber Punkte.</p>
+      <p class="info-p"><b>Trainingstage:</b> Im Wochen-Setup lässt sich für jede Woche einzeln festlegen, an welchem Tag Handball, Tabata und Functional Fit stattfinden – die Standardtage unten gelten, solange nichts abweicht.</p>
       <p class="info-p"><b>Einheit fällt aus?</b> Als „verpasst" (✕) markieren – die App schlägt am nächsten freien Tag einen passenden Ersatz vor.</p>
       <p class="info-p"><b>Qualität vor Quantität:</b> Erst sauber bewegen, dann Last steigern. Lieber eine Einheit weniger als angeschlagen ins Handballtraining.</p>
     </div>
-    <h2>Feste Trainingstage</h2>
+    <h2>Standard-Trainingstage</h2>
     <div class="card">
       <div class="setup-row"><span style="width:110px;">Handball</span><select id="setHbDay"></select></div>
       <div class="setup-row"><span style="width:110px;">Tabata</span><select id="setTbDay"></select></div>
@@ -436,7 +508,7 @@
     </div>
     <h2>Punktesystem</h2>
     <div class="card">
-      <p class="info-p">Jede Aktivität zählt: <b>15-Minuten-Blöcke × Punkte pro Block</b> (nach MET-Wert, ca. 1,0 bis 3,4) ergeben Punkte für dein Wochenziel. Hakst du eine Plan-Einheit ab (✓), werden die Punkte automatisch gutgeschrieben (⚡). Zusätzliche Bewegung (Spazieren, Rad zur Arbeit …) trägst du im Punkte-Tab ein. Am Ende der Woche exportierst du dort den Wochenbericht als Markdown fürs Second Brain.</p>
+      <p class="info-p">Jede Aktivität zählt: <b>15-Minuten-Blöcke × Punkte pro Block</b> (nach MET-Wert, ca. 1,0 bis 3,4) ergeben Punkte für dein Wochenziel. Hakst du eine Plan-Einheit ab (✓) – auch eine vorgeschlagene oder eine Regenerationseinheit –, werden die Punkte automatisch gutgeschrieben (⚡); jede Einheit zeigt ihren Punktwert direkt im Wochenplan. Jeden Eintrag kannst du antippen und Aktivität, Datum, Dauer oder Intensität nachträglich ändern. Zusätzliche Bewegung (Spazieren, Rad zur Arbeit …) trägst du im Punkte-Tab ein. Am Ende der Woche exportierst du dort den Wochenbericht als Markdown fürs Second Brain.</p>
     </div>
     <h2>Daten</h2>
     <div class="card">
@@ -476,10 +548,15 @@
     </div>
     <div class="field">
       <label>Intensität (Punkte pro Block)</label>
-      <div class="int-row" id="intRow"></div>
+      <select id="dlgInt"></select>
+      <div class="int-custom hidden" id="dlgIntCustomWrap">
+        <input type="number" id="dlgIntCustom" step="0.01" min="0.1" max="10" inputmode="decimal">
+        <span>Punkte pro 15-min-Block</span>
+      </div>
       <div class="preview-pts" id="dlgPreview"></div>
     </div>
     <div class="dialog-actions">
+      <button type="button" class="del-btn hidden" id="dlgDelete">🗑</button>
       <button type="button" class="cancel" id="dlgCancel">Abbrechen</button>
       <button type="button" class="save" id="dlgSave">Speichern</button>
     </div>
@@ -521,49 +598,49 @@
 
 /* ---------- Workout-Bibliothek ---------- */
 const WORKOUTS = {
-  "gym-a": { name: "Gym: Ganzkörper Kraft A", cat: "gym", badge: "GYM", cls: "b-gym", dur: "~60 min",
+  "gym-a": { name: "Gym: Ganzkörper Kraft A", cat: "gym", badge: "GYM", cls: "b-gym", dur: "~60 min", met: 2.28,
     focus: "Beine & Druck – Basis für Sprünge, Antritte und Zweikampf.",
     items: [["Aufwärmen", "10 min Rad/Rudern + Mobility"], ["Kniebeuge", "4 × 6"], ["Bankdrücken", "4 × 6"], ["Ausfallschritte", "3 × 8 je Bein"], ["Schulterdrücken (KH)", "3 × 10"], ["Plank-Varianten", "3 × 45 s"], ["Dehnen", "5 min"]] },
-  "gym-b": { name: "Gym: Ganzkörper Kraft B", cat: "gym", badge: "GYM", cls: "b-gym", dur: "~60 min",
+  "gym-b": { name: "Gym: Ganzkörper Kraft B", cat: "gym", badge: "GYM", cls: "b-gym", dur: "~60 min", met: 2.28,
     focus: "Zug & Hüfte – Wurfkraft und stabile Körperrückseite.",
     items: [["Aufwärmen", "10 min + Band-Außenrotation"], ["Kreuzheben", "4 × 5"], ["Klimmzüge / Latzug", "4 × 6–8"], ["Rudern (Kabel/LH)", "3 × 10"], ["Hip Thrust", "3 × 8"], ["Pallof Press", "3 × 10 je Seite"], ["Farmer's Walk", "3 × 30 m"]] },
-  "gym-explosiv": { name: "Gym: Explosivkraft & Sprung", cat: "gym", badge: "GYM", cls: "b-gym", dur: "~50 min",
+  "gym-explosiv": { name: "Gym: Explosivkraft & Sprung", cat: "gym", badge: "GYM", cls: "b-gym", dur: "~50 min", met: 2.28,
     focus: "Schnellkraft für Sprungwurf und ersten Schritt – Qualität vor Ermüdung, volle Pausen.",
     items: [["Aufwärmen", "10 min + Sprung-ABC"], ["Box Jumps", "4 × 5"], ["Kniebeuge (zügig hoch)", "4 × 4 @ ~60 %"], ["Medizinball-Slams", "3 × 8"], ["Medizinball-Stoßwurf", "3 × 6 je Seite"], ["Einbeinige Sprünge", "3 × 5 je Bein"], ["Core", "3 Übungen à 40 s"]] },
-  "gym-praev": { name: "Gym: Schulter & Core Prävention", cat: "gym", badge: "GYM", cls: "b-gym", dur: "~40 min",
+  "gym-praev": { name: "Gym: Schulter & Core Prävention", cat: "gym", badge: "GYM", cls: "b-gym", dur: "~40 min", met: 1.72,
     focus: "Wurfschulter und Rumpf schützen – ideal als leichte Zusatzeinheit.",
     items: [["Aufwärmen", "5 min + Schulterkreisen"], ["Außenrotation (Kabel/Band)", "3 × 12 je Seite"], ["Face Pulls", "3 × 15"], ["YTW am Schrägbrett", "3 × 8 je Position"], ["Side Plank", "3 × 30 s je Seite"], ["Dead Bug", "3 × 10 je Seite"], ["Foam Rolling", "5–10 min"]] },
-  "lauf-1515": { name: "Lauf: Handball-Intervalle 15/15", cat: "lauf", badge: "LAUF", cls: "b-lauf", dur: "~40 min",
+  "lauf-1515": { name: "Lauf: Handball-Intervalle 15/15", cat: "lauf", badge: "LAUF", cls: "b-lauf", dur: "~40 min", met: 3.00,
     focus: "Stop-and-go-Ausdauer wie im Spiel: kurz schnell, kurz locker.",
     items: [["Einlaufen", "10 min locker + 3 Steigerungen"], ["Block 1", "8 min: 15 s schnell / 15 s Trab"], ["Pause", "3 min Gehen/Traben"], ["Block 2", "8 min: 15 s schnell / 15 s Trab"], ["Auslaufen", "10 min locker"]] },
-  "lauf-sprint": { name: "Lauf: Sprints & Steigerungen", cat: "lauf", badge: "LAUF", cls: "b-lauf", dur: "~35 min",
+  "lauf-sprint": { name: "Lauf: Sprints & Steigerungen", cat: "lauf", badge: "LAUF", cls: "b-lauf", dur: "~35 min", met: 3.00,
     focus: "Maximale Schnelligkeit – volle Pausen, kein Ausdauertraining.",
     items: [["Einlaufen", "10 min + Lauf-ABC"], ["Steigerungsläufe", "4 × 60 m"], ["Sprints", "6–8 × 30 m, Gehpause zurück"], ["Flying 20s", "3 × (20 m Anlauf + 20 m Vollgas)"], ["Auslaufen", "8 min locker"]] },
-  "lauf-fahrtspiel": { name: "Lauf: Fahrtspiel", cat: "lauf", badge: "LAUF", cls: "b-lauf", dur: "35–45 min",
+  "lauf-fahrtspiel": { name: "Lauf: Fahrtspiel", cat: "lauf", badge: "LAUF", cls: "b-lauf", dur: "35–45 min", met: 2.57,
     focus: "Spielerischer Tempowechsel im Gelände – Ausdauer mit Abwechslung.",
     items: [["Einlaufen", "10 min locker"], ["Hauptteil", "20–30 min: Tempo frei wechseln (z. B. bis zur nächsten Bank schnell)"], ["Auslaufen", "5–10 min locker"]] },
-  "lauf-ga1": { name: "Lauf: Lockerer Dauerlauf", cat: "lauf", badge: "LAUF", cls: "b-lauf", dur: "40–50 min",
+  "lauf-ga1": { name: "Lauf: Lockerer Dauerlauf", cat: "lauf", badge: "LAUF", cls: "b-lauf", dur: "40–50 min", met: 2.00,
     focus: "Grundlagenausdauer – ruhiges Tempo, Unterhalten muss möglich sein.",
     items: [["Dauerlauf", "40–50 min gleichmäßig locker"], ["Optional", "Am Ende 4 Steigerungsläufe"]] },
-  "lauf-tempo": { name: "Lauf: Tempolauf", cat: "lauf", badge: "LAUF", cls: "b-lauf", dur: "~40 min",
+  "lauf-tempo": { name: "Lauf: Tempolauf", cat: "lauf", badge: "LAUF", cls: "b-lauf", dur: "~40 min", met: 3.00,
     focus: "Zügiges, aber kontrolliertes Tempo – die Schwelle anheben.",
     items: [["Einlaufen", "10 min locker"], ["Tempo", "3 × 8 min zügig, 2 min Trabpause"], ["Auslaufen", "8 min locker"]] },
-  "athletik": { name: "Athletik-Zirkel Handball", cat: "ath", badge: "ATHLETIK", cls: "b-ath", dur: "~60 min",
+  "athletik": { name: "Athletik-Zirkel Handball", cat: "ath", badge: "ATHLETIK", cls: "b-ath", dur: "~60 min", met: 2.57,
     focus: "Handball-Ersatz: Sprint, Sprung, Richtungswechsel und Rumpf in einem Zirkel.",
     items: [["Aufwärmen", "10 min + Lauf-ABC"], ["Sprints", "6 × 20 m aus verschiedenen Startpositionen"], ["Seitliche Shuffles", "4 × 10 m hin und zurück"], ["Sprungserien", "3 × (5 Squat Jumps + 5 Ausfallsprünge)"], ["Medizinball-Würfe", "3 × 8 (Druckwurf + Überkopf)"], ["Core-Zirkel", "3 Runden: Plank / Side Plank / Dead Bug à 40 s"], ["Auslaufen & Dehnen", "10 min"]] },
-  "hiit": { name: "HIIT-Einheit (Tabata-Ersatz)", cat: "ath", badge: "ATHLETIK", cls: "b-ath", dur: "~45 min",
+  "hiit": { name: "HIIT-Einheit (Tabata-Ersatz)", cat: "ath", badge: "ATHLETIK", cls: "b-ath", dur: "~45 min", met: 2.57,
     focus: "Hochintensive Intervalle im Tabata-Format – ohne Kurs, ohne Geräte.",
     items: [["Aufwärmen", "8–10 min"], ["Block 1", "Tabata 8 × 20/10 s: Burpees / Mountain Climbers"], ["Pause", "2 min"], ["Block 2", "Tabata 8 × 20/10 s: Squat Jumps / Plank Shoulder Taps"], ["Pause", "2 min"], ["Block 3", "Tabata 8 × 20/10 s: Skater Jumps / Russian Twists"], ["Cool-down", "5–8 min Mobility"]] },
-  "aktivierung": { name: "Spieltags-Aktivierung", cat: "regen", badge: "REGEN", cls: "b-regen", dur: "20–25 min",
+  "aktivierung": { name: "Spieltags-Aktivierung", cat: "regen", badge: "REGEN", cls: "b-regen", dur: "20–25 min", met: 1.72,
     focus: "Am Vortag oder Spieltag-Vormittag: Körper wecken, nicht ermüden.",
     items: [["Lockeres Laufen/Rad", "10 min"], ["Mobility", "5 min Hüfte + Schulter"], ["Steigerungen", "3 × 40 m"], ["2–3 kurze Sprünge/Antritte", "frisch bleiben, nicht auspowern"]] },
-  "auslaufen": { name: "Regenerationslauf", cat: "regen", badge: "REGEN", cls: "b-regen", dur: "20–30 min",
+  "auslaufen": { name: "Regenerationslauf", cat: "regen", badge: "REGEN", cls: "b-regen", dur: "20–30 min", met: 2.00,
     focus: "Sehr locker – Durchblutung fördern, Beine lösen. Auch Rad möglich.",
     items: [["Lauf oder Rad", "20–30 min sehr locker"], ["Dehnen/Foam Rolling", "5–10 min"]] },
-  "mobility": { name: "Mobility & Foam Rolling", cat: "regen", badge: "REGEN", cls: "b-regen", dur: "20–30 min",
+  "mobility": { name: "Mobility & Foam Rolling", cat: "regen", badge: "REGEN", cls: "b-regen", dur: "20–30 min", met: 1.00,
     focus: "Beweglichkeit und Regeneration – Schwerpunkt Hüfte, Brustwirbelsäule, Schulter.",
     items: [["Foam Rolling", "8–10 min (Waden, Oberschenkel, Rücken)"], ["Hüftöffner", "3 Übungen à 45 s je Seite"], ["Brustwirbelsäule", "Rotationen + Katze-Kuh"], ["Schulter", "Band-Außenrotation + Wandgleiten"]] },
-  "rad": { name: "Lockere Radtour", cat: "regen", badge: "REGEN", cls: "b-regen", dur: "45–60 min",
+  "rad": { name: "Lockere Radtour", cat: "regen", badge: "REGEN", cls: "b-regen", dur: "45–60 min", met: 1.72,
     focus: "Aktive Erholung an der frischen Luft – niedriger Puls.",
     items: [["Radfahren", "45–60 min gemütlich"]] }
 };
@@ -585,10 +662,11 @@ function load() {
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
 
 let weekOffset = 0;
+let statYear = new Date().getFullYear();
 let openSess = {};
 let openWo = {};
 let woFilter = "alle";
-let setupOpen = true;
+let setupOpen = false;   // Wochen-Setup eingeklappt starten - der Plan steht im Vordergrund
 
 /* ---------- Datum / ISO-Woche ---------- */
 function mondayOf(d) {
@@ -632,8 +710,35 @@ function sessFix(sid, title, sub, badge, cls) {
 function sessSugg(sid, wid, alts, note, optional) {
   return { sid, kind: optional ? "opt" : "sugg", wid, alts: alts || [wid], note };
 }
+function sessRegen(sid, wid, alts, note) {
+  return { sid, kind: "regen", wid, alts: alts || [wid], note };
+}
+/* Wochentage der festen Einheiten: pro Woche überschreibbar, sonst Standard */
+function daysOf(cfg) {
+  const d = (cfg && cfg.d) || {};
+  return {
+    hbDay: d.hb != null ? d.hb : S.settings.hbDay,
+    tbDay: d.tb != null ? d.tb : S.settings.tbDay,
+    ffDay: d.ff != null ? d.ff : S.settings.ffDay,
+  };
+}
+
+/* Belastungssteuerung: ab wann ist der Folgetag ein Regenerationstag? */
+const REGEN_HARD = 12;    // sehr harter Einzeltag (Spiel, intensive Einheit)
+const REGEN_STREAK = 18;  // zwei belastende Tage in Folge zusammen
+
+function baseLoad(s) {
+  const p = s.kind === "fix" ? FIX_POINTS[s.sid] : woPoints(WORKOUTS[s.wid]);
+  return p ? p.blocks * p.intensity : 0;
+}
+function dayLoad(list) {
+  return list.reduce((a, s) => a + (s.kind === "opt" ? 0 : baseLoad(s)), 0);
+}
+/* zählt eine Einheit in den Wochenfortschritt? (optionale und Regeneration nicht) */
+function counts(s) { return s.kind === "fix" || s.kind === "sugg"; }
+
 function buildPlan(cfg) {
-  const set = S.settings;
+  const set = daysOf(cfg);
   const days = Array.from({ length: 7 }, () => []);
   const spielDay = cfg.spiel === "sa" ? 5 : cfg.spiel === "so" ? 6 : -1;
   const dayBefore = spielDay - 1;
@@ -664,7 +769,7 @@ function buildPlan(cfg) {
       days[5].push(sessSugg("akt-spiel", "aktivierung", ["aktivierung", "mobility"], "Spiel morgen – kurze Aktivierung", true));
     }
     if (spielDay === 5) {
-      days[6].push(sessSugg("regen-spiel", "auslaufen", ["auslaufen", "mobility", "rad"], "Tag nach dem Spiel – aktive Regeneration", true));
+      days[6].push(sessRegen("regen-spiel", "auslaufen", ["auslaufen", "mobility", "rad"], "Tag nach dem Spiel – aktive Regeneration"));
     }
   }
 
@@ -673,14 +778,48 @@ function buildPlan(cfg) {
     days[5].push(sessSugg("we-einheit", "lauf-1515", ["lauf-1515", "lauf-ga1", "lauf-fahrtspiel", "lauf-tempo", "gym-a", "gym-praev"], "Ergänzung fürs Wochenende – Laufen oder Gym"));
   }
 
-  // Optionale lockere Einheiten an freien Tagen
-  for (let i = 0; i < 7; i++) {
-    if (days[i].length === 0) {
-      const wid = i === 6 ? "rad" : (i <= 2 ? "auslaufen" : "mobility");
-      days[i].push(sessSugg("opt-" + i, wid, [wid, "mobility", "gym-praev", "auslaufen"], null, true));
+  // Regeneration: Tag nach hoher Belastung bzw. nach zwei belastenden Tagen
+  for (let i = 1; i < 7; i++) {
+    if (days[i].length) continue;
+    const prev = dayLoad(days[i - 1]);
+    const prev2 = i >= 2 ? dayLoad(days[i - 2]) : 0;
+    const hard = prev >= REGEN_HARD;
+    if (hard || (prev > 0 && prev + prev2 >= REGEN_STREAK)) {
+      days[i].push(sessRegen("regen-" + i, hard ? "auslaufen" : "mobility", ["auslaufen", "mobility", "rad"],
+        hard ? "Gestern hohe Belastung – heute aktiv regenerieren."
+             : "Zweiter belastender Tag in Folge – locker regenerieren."));
     }
   }
+
+  // Mindestens ein echter Ruhetag: der freie Tag nach der höchsten Belastung
+  let rest = -1, bestScore = -1;
+  for (let i = 0; i < 7; i++) {
+    if (days[i].length) continue;
+    const score = i > 0 ? dayLoad(days[i - 1]) : 0;
+    if (score >= bestScore) { bestScore = score; rest = i; }
+  }
+  days.rest = rest;
+
+  // Optionale lockere Einheiten an den übrigen freien Tagen
+  for (let i = 0; i < 7; i++) {
+    if (days[i].length || i === rest) continue;
+    const wid = i === 6 ? "rad" : (i <= 2 ? "auslaufen" : "mobility");
+    days[i].push(sessSugg("opt-" + i, wid, [wid, "mobility", "gym-praev", "auslaufen"], null, true));
+  }
   return days;
+}
+
+/* Belastungs- und Regenerationsbericht für die Wochenansicht */
+function regenReport(days) {
+  const loads = days.map(dayLoad);
+  const regenDays = [];
+  days.forEach((l, i) => { if (l.some(x => x.kind === "regen")) regenDays.push(i); });
+  let streak = 0, best = { len: 0, end: -1 };
+  days.forEach((l, i) => {
+    streak = l.some(counts) ? streak + 1 : 0;   // Regeneration und optionale Tage brechen die Serie
+    if (streak > best.len) best = { len: streak, end: i };
+  });
+  return { loads, regenDays, rest: days.rest, total: loads.reduce((a, b) => a + b, 0), streak: best };
 }
 
 /* Ersatz für verpasste feste Einheiten einplanen */
@@ -696,11 +835,15 @@ function applyErsatz(days, wk) {
       if (s.kind === "fix" && map[s.sid] && wk.st[s.sid] === "skip") {
         const m = map[s.sid];
         let placed = false;
-        for (let j = i + 1; j < 7 && !placed; j++) {
-          if (days[j].every(x => x.kind === "opt")) {
-            days[j].unshift(sessSugg("nach-" + s.sid, m.wid, m.alts, m.note));
-            placed = true;
+        // zuerst Tage mit nur optionalen Einheiten, erst danach den Ruhetag opfern
+        for (const onlyOpt of [true, false]) {
+          for (let j = i + 1; j < 7 && !placed; j++) {
+            if (days[j].length ? days[j].every(x => x.kind === "opt") : !onlyOpt) {
+              days[j].unshift(sessSugg("nach-" + s.sid, m.wid, m.alts, m.note));
+              placed = true;
+            }
           }
+          if (placed) break;
         }
         if (!placed) hints.push(m.note + ": Diese Woche ist kein Tag mehr frei – ggf. eine optionale Einheit ersetzen oder nächste Woche nachholen.");
       }
@@ -717,7 +860,10 @@ function sessTitle(s) {
   const wk = curWeek().wk;
   const wid = wk.alt[s.sid] || s.wid;
   const wo = WORKOUTS[wid] || WORKOUTS[s.wid];
-  return { t: wo.name, sub: wo.dur + (s.kind === "opt" ? " · optional" : " · Vorschlag"), badge: s.kind === "opt" ? "OPTIONAL" : wo.badge, cls: s.kind === "opt" ? "b-opt" : wo.cls, wo };
+  const subs = { opt: " · optional", regen: " · Regeneration", sugg: " · Vorschlag" };
+  const badge = s.kind === "opt" ? "OPTIONAL" : (s.kind === "regen" ? "REGENERATION" : wo.badge);
+  const cls = s.kind === "opt" ? "b-opt" : (s.kind === "regen" ? "b-regen" : wo.cls);
+  return { t: wo.name, sub: wo.dur + (subs[s.kind] || ""), badge, cls, wo };
 }
 
 function renderWoche() {
@@ -738,6 +884,20 @@ function renderWoche() {
   document.getElementById("setupBody").classList.toggle("hidden", !setupOpen);
   document.getElementById("setupChev").textContent = setupOpen ? "▾" : "▸";
 
+  // Wochentage der festen Einheiten (pro Woche einstellbar)
+  const dset = daysOf(cfg);
+  let devi = false;
+  for (const [id, prop, active] of [["cfgHbDay", "hbDay", cfg.hb], ["cfgTbDay", "tbDay", cfg.tb], ["cfgFfDay", "ffDay", cfg.ff]]) {
+    const el = document.getElementById(id);
+    el.innerHTML = DAY_NAMES.map((n, i) => '<option value="' + i + '"' + (dset[prop] === i ? " selected" : "") + ">" + n + "</option>").join("");
+    el.disabled = !active;
+    if (dset[prop] !== S.settings[prop]) devi = true;
+  }
+  document.getElementById("cfgDaysHint").textContent = devi
+    ? "Diese Woche abweichend von deinen Standardtagen"
+    : "Standardtage – im Info-Tab dauerhaft änderbar";
+  document.getElementById("cfgDaysReset").classList.toggle("hidden", !devi);
+
   // Wochentyp im Header
   const wt = document.getElementById("weekType");
   if (cfg.spiel !== "none") wt.textContent = "🏆 Spielwoche";
@@ -751,7 +911,7 @@ function renderWoche() {
   // Fortschritt (feste + Vorschlags-Einheiten, ohne optionale)
   let total = 0, done = 0;
   days.forEach(list => list.forEach(s => {
-    if (s.kind !== "opt") { total++; if (wk.st[s.sid] === "done") done++; }
+    if (counts(s)) { total++; if (wk.st[s.sid] === "done") done++; }
   }));
   document.getElementById("progNum").textContent = done + "/" + total;
   document.getElementById("progBar").style.width = (total ? Math.round(done / total * 100) : 0) + "%";
@@ -776,7 +936,9 @@ function renderWoche() {
       html += '<div class="sess' + (st === "done" ? " done" : "") + (st === "skip" ? " skip" : "") + '">';
       html += '<div class="sess-main">';
       html += '<span class="sess-badge ' + info.cls + '">' + info.badge + "</span>";
-      html += '<div class="sess-info" data-open="' + s.sid + '"><div class="t">' + esc(info.t) + '</div><div class="d">' + esc(info.sub) + "</div>";
+      const sp = sidMeta[s.sid];
+      html += '<div class="sess-info" data-open="' + s.sid + '"><div class="t">' + esc(info.t) + '</div><div class="d">' + esc(info.sub) +
+        ' · <span class="sp">' + fmtPts(sp.blocks * sp.intensity) + ' P.</span></div>';
       if (s.note) html += '<div class="sess-note">' + esc(s.note) + "</div>";
       html += "</div>";
       html += '<div class="sess-actions">';
@@ -797,6 +959,19 @@ function renderWoche() {
     if (!days[i].length) html += '<div class="ruhe-row">Ruhetag</div>';
     html += "</div>";
   }
+  renderRegen(days);
+
+  // Auto-Punkte abgehakter Einheiten an den aktuellen Plan angleichen
+  // (von Hand bearbeitete Einträge bleiben unangetastet)
+  for (const sid in wk.st) {
+    if (wk.st[sid] !== "done" || !sidMeta[sid]) continue;
+    const a = entries.find(e => e.auto === key + ":" + sid), m = sidMeta[sid];
+    if (!a) syncAutoEntry(key, wk, sid, m);
+    else if (!a.edited && (a.blocks !== m.blocks || a.intensity !== m.intensity || a.date !== m.date || a.activity !== m.activity)) {
+      Object.assign(a, m); BT.save();
+    }
+  }
+
   document.getElementById("dayList").innerHTML = html;
 
   // Events
@@ -831,6 +1006,35 @@ function renderWoche() {
   });
 }
 
+/* ---------- Rendering: Belastung & Regeneration ---------- */
+function renderRegen(days) {
+  const r = regenReport(days);
+  const max = Math.max(12, Math.max.apply(null, r.loads));
+  let h = '<div class="regen-head"><b>Belastung &amp; Regeneration</b><span>' + fmtPts(r.total) + ' P. geplant</span></div>';
+  h += '<div class="load-row">';
+  for (let i = 0; i < 7; i++) {
+    const v = r.loads[i];
+    const lvl = v === 0 ? "l0" : v < 7 ? "l1" : v < 11 ? "l2" : "l3";
+    const pct = v === 0 ? 4 : Math.max(10, Math.round(v / max * 100));
+    h += '<div class="load-col"><div class="load-bar"><i class="' + lvl + '" style="height:' + pct + '%"></i></div>' +
+         '<span>' + DAY_SHORT[i] + "</span></div>";
+  }
+  h += "</div>";
+
+  const notes = [];
+  if (r.rest >= 0) notes.push("😴 Ruhetag: <b>" + DAY_NAMES[r.rest] + "</b> – bewusst nichts tun.");
+  else notes.push("⚠️ Kein freier Tag geplant – halte dir bewusst einen Tag frei.");
+  if (r.regenDays.length) notes.push("🌿 Aktive Regeneration: <b>" + r.regenDays.map(i => DAY_NAMES[i]).join(", ") + "</b>");
+  if (r.streak.len >= 3) {
+    const from = r.streak.end - r.streak.len + 1;
+    notes.push("⚡ " + r.streak.len + " Belastungstage am Stück (" + DAY_SHORT[from] + "–" + DAY_SHORT[r.streak.end] + ") – danach locker machen.");
+  }
+  const goal = BT.goal();
+  if (goal && r.total > goal * 1.35) notes.push("📈 Geplante Last liegt deutlich über deinem Wochenziel (" + goal + " P.).");
+  h += '<div class="regen-notes">' + notes.map(n => '<div class="rn">' + n + "</div>").join("") + "</div>";
+  document.getElementById("regenCard").innerHTML = h;
+}
+
 /* ---------- Rendering: Workouts ---------- */
 function renderWorkouts() {
   document.getElementById("filterRow").innerHTML = CATS.map(c =>
@@ -856,8 +1060,62 @@ function renderWorkouts() {
   });
 }
 
+/* ---------- Rendering: Jahres- und Monatsbilanz ---------- */
+const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+
+function renderJahr() {
+  const now = new Date();
+  const list = entries.filter(e => e.date.slice(0, 4) === String(statYear));
+  const months = Array.from({ length: 12 }, () => 0);
+  const acts = {};
+  let blocks = 0;
+  for (const e of list) {
+    const pts = e.blocks * e.intensity;
+    months[parseInt(e.date.slice(5, 7), 10) - 1] += pts;
+    blocks += e.blocks;
+    acts[e.activity] = (acts[e.activity] || 0) + pts;
+  }
+  const total = months.reduce((a, b) => a + b, 0);
+
+  // Ø pro Woche: ab der ersten Aktivität des Jahres bis heute bzw. Jahresende
+  const firstIso = list.reduce((m, e) => (!m || e.date < m ? e.date : m), null);
+  const from = firstIso ? parseIso(firstIso) : new Date(statYear, 0, 1);
+  const to = statYear === now.getFullYear() ? now : new Date(statYear, 11, 31);
+  const weeks = Math.max(1, Math.round((to - from) / 604800000) + 1);
+
+  document.getElementById("yTitle").textContent = String(statYear);
+  document.getElementById("yPts").textContent = fmtPts(total);
+  document.getElementById("yAvg").textContent = fmtPts(total / weeks);
+  document.getElementById("yUnits").textContent = list.length;
+  document.getElementById("yNext").disabled = statYear >= now.getFullYear();
+  document.getElementById("yPrev").disabled = statYear <= 2020;
+
+  const maxM = Math.max(1, Math.max.apply(null, months));
+  let mh = "";
+  for (let i = 0; i < 12; i++) {
+    const cur = statYear === now.getFullYear() && i === now.getMonth();
+    mh += '<div class="mrow' + (cur ? " cur" : "") + '"><span class="mn">' + MONTH_SHORT[i] + "</span>" +
+      '<div class="mbar"><i style="width:' + Math.round(months[i] / maxM * 100) + '%"></i></div>' +
+      '<span class="mv">' + (months[i] ? fmtPts(months[i]) : "–") + "</span></div>";
+  }
+  document.getElementById("monthChart").innerHTML = mh;
+
+  const bestIdx = months.indexOf(Math.max.apply(null, months));
+  document.getElementById("yearSum").textContent = total
+    ? "Bester Monat: " + MONTH_SHORT[bestIdx] + " (" + fmtPts(months[bestIdx]) + " P.) · aktive Zeit " + fmtDuration(blocks)
+    : "Für " + statYear + " sind noch keine Einträge erfasst.";
+
+  const top = Object.keys(acts).map(k => [k, acts[k]]).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  document.getElementById("actList").innerHTML = top.length
+    ? top.map(a => '<div class="mrow"><span class="mn wide">' + esc(a[0]) + "</span>" +
+        '<div class="mbar"><i style="width:' + Math.round(a[1] / top[0][1] * 100) + '%"></i></div>' +
+        '<span class="mv">' + fmtPts(a[1]) + "</span></div>").join("")
+    : '<p class="info-p muted">Noch keine Aktivitäten in diesem Jahr.</p>';
+}
+
 /* ---------- Rendering: Verlauf ---------- */
 function renderVerlauf() {
+  renderJahr();
   const keys = Object.keys(S.weeks).sort().reverse();
   let totDone = 0, totHb = 0;
   let html = "";
@@ -867,7 +1125,7 @@ function renderVerlauf() {
     applyErsatz(days, wk);
     let total = 0, done = 0;
     days.forEach(l => l.forEach(s => {
-      if (s.kind !== "opt") { total++; if (wk.st[s.sid] === "done") done++; }
+      if (counts(s)) { total++; if (wk.st[s.sid] === "done") done++; }
     }));
     totDone += done;
     if (wk.st["handball"] === "done") totHb++;
@@ -959,35 +1217,40 @@ function weekEntriesFor(mon) {
 }
 function weekPoints(mon) { return r2(weekEntriesFor(mon).reduce((s, e) => s + e.blocks * e.intensity, 0)); }
 
-/* Punkte-Wert einer Plan-Einheit (Blöcke à 15 min × Intensität) */
-function sessionPoints(s, info) {
-  if (s.kind === "fix") {
-    const fix = {
-      tabata:     { intensity: 2.57, blocks: 4 },
-      handball:   { intensity: 1.72, blocks: 6 },
-      functional: { intensity: 2.28, blocks: 4 },
-      spiel:      { intensity: 3.43, blocks: 4 },
-    };
-    return fix[s.sid] || { intensity: 2.28, blocks: 4 };
-  }
-  const nums = (info.wo.dur.match(/\d+/g) || ["30"]).map(Number);
+/* Punkte-Wert einer Plan-Einheit (Blöcke à 15 min × Punkte pro Block) */
+const FIX_POINTS = {
+  tabata:     { intensity: 2.57, blocks: 4 },
+  handball:   { intensity: 1.72, blocks: 6 },
+  functional: { intensity: 2.28, blocks: 4 },
+  spiel:      { intensity: 3.43, blocks: 4 },
+};
+/* Blöcke aus der Dauerangabe, Intensität aus dem MET-Wert des Workouts */
+function woPoints(wo) {
+  if (!wo) return { intensity: 1.72, blocks: 2 };
+  const nums = (wo.dur.match(/\d+/g) || ["30"]).map(Number);
   const min = nums.reduce((a, b) => a + b, 0) / nums.length;
-  const intMap = { gym: 2.28, lauf: 2.50, ath: 3.43, regen: 1.00 };
-  return { intensity: intMap[info.wo.cat] || 1.72, blocks: Math.max(1, Math.round(min / 15)) };
+  return { intensity: wo.met || 1.72, blocks: Math.max(1, Math.round(min / 15)) };
+}
+function sessionPoints(s, info) {
+  if (s.kind === "fix") return FIX_POINTS[s.sid] || { intensity: 2.28, blocks: 4 };
+  return woPoints((info && info.wo) || WORKOUTS[s.wid]);
 }
 
 /* Beim Abhaken im Wochenplan Punkte-Eintrag anlegen bzw. wieder entfernen */
+function newId() { return Date.now() * 1000 + Math.floor(Math.random() * 1000); }
 function syncAutoEntry(weekKey, wk, sid, meta) {
   const autoKey = weekKey + ":" + sid;
-  const has = entries.some(e => e.auto === autoKey);
+  const cur = entries.find(e => e.auto === autoKey);
   if (wk.st[sid] === "done" && meta) {
-    if (!has) {
+    if (!cur) {
       entries.push({
-        id: Date.now(), date: meta.date, activity: meta.activity,
+        id: newId(), date: meta.date, activity: meta.activity,
         blocks: meta.blocks, intensity: meta.intensity, auto: autoKey,
       });
+    } else if (!cur.edited) {
+      Object.assign(cur, meta);
     }
-  } else if (has) {
+  } else if (cur) {
     entries = entries.filter(e => e.auto !== autoKey);
   }
   BT.save();
@@ -1030,13 +1293,13 @@ function renderPunkte() {
       '<div class="info"><b></b><span></span></div>' +
       '<div class="pts">' + fmtPts(e.blocks * e.intensity) + ' P.</div>' +
       '<button class="del" aria-label="Löschen">🗑</button>';
-    div.querySelector("b").textContent = (e.auto ? "⚡ " : "") + e.activity;
+    div.querySelector("b").textContent = (e.auto ? "⚡ " : "") + e.activity + (e.edited ? " ✎" : "");
     div.querySelector("span").textContent =
       weekdayName(d) + ", " + fmtDate(d) + " · " + fmtDuration(e.blocks) + " · " + INTENSITIES[e.intensity].name;
+    div.querySelector(".info").addEventListener("click", () => openEditDialog(e));
     div.querySelector(".del").addEventListener("click", () => {
       if (confirm('"' + e.activity + '" löschen?')) {
-        entries = entries.filter(x => x.id !== e.id);
-        BT.save(); renderPunkte(); renderWoche(); renderVerlauf();
+        deleteEntry(e); renderPunkte(); renderWoche(); renderVerlauf();
       }
     });
     listEl.appendChild(div);
@@ -1055,21 +1318,21 @@ for (const a of QUICK_ACTIVITIES) {
 }
 
 const entryDlg = document.getElementById("entryDialog");
-const INTENSITY_PRESETS = [
-  { value: 1.00, name: "Leicht" },
-  { value: 1.72, name: "Moderat" },
-  { value: 2.28, name: "Intensiv" },
-  { value: 3.43, name: "Sehr intensiv" },
-];
-let dlgState = { blocks: 2, intensity: 1.72 };
+const MET_OPTIONS = QUICK_ACTIVITIES.filter(a => a.name !== "Sonstiges …");
+let dlgState = { blocks: 2, intensity: 1.72, editId: null };
+
+document.getElementById("dlgInt").innerHTML =
+  MET_OPTIONS.map(a => '<option value="' + a.intensity + '">' + a.emoji + " " + a.name + " · " + fmtPts(a.intensity) + " P.</option>").join("") +
+  '<option value="custom">✏️ Eigener Wert …</option>';
 
 function openEntryDialog(a) {
-  dlgState = { blocks: a.blocks, intensity: a.intensity };
+  dlgState = { blocks: a.blocks, intensity: a.intensity, editId: null };
   const isCustom = a.name === "Sonstiges …";
   document.getElementById("dlgTitle").textContent = isCustom ? "Neue Aktivität" : a.emoji + " " + a.name;
   const actInput = document.getElementById("dlgActivity");
   actInput.value = isCustom ? "" : a.name;
   actInput.parentElement.style.display = isCustom ? "" : "none";
+  document.getElementById("dlgDelete").classList.add("hidden");
   const today = new Date();
   const mon = viewMonday();
   const inView = mondayOf(today).getTime() === mon.getTime();
@@ -1079,29 +1342,84 @@ function openEntryDialog(a) {
   if (isCustom) actInput.focus();
 }
 
-function renderDlg() {
-  document.getElementById("dlgBlocksLabel").textContent =
-    dlgState.blocks + (dlgState.blocks === 1 ? " Block" : " Blöcke");
-  document.getElementById("dlgMinutesLabel").textContent = fmtDuration(dlgState.blocks);
-  const row = document.getElementById("intRow");
-  row.innerHTML = "";
-  for (const p of INTENSITY_PRESETS) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = p.value === dlgState.intensity ? "sel" : "";
-    b.innerHTML = "<b>" + p.value.toFixed(2).replace(".", ",") + "</b>" + p.name;
-    b.addEventListener("click", () => { dlgState.intensity = p.value; renderDlg(); });
-    row.appendChild(b);
-  }
+/* Vorhandenen Eintrag bearbeiten */
+function openEditDialog(e) {
+  dlgState = { blocks: e.blocks, intensity: e.intensity, editId: e.id };
+  document.getElementById("dlgTitle").textContent = (e.auto ? "⚡ " : "") + "Eintrag bearbeiten";
+  const actInput = document.getElementById("dlgActivity");
+  actInput.value = e.activity;
+  actInput.parentElement.style.display = "";
+  document.getElementById("dlgDate").value = e.date;
+  document.getElementById("dlgDelete").classList.remove("hidden");
+  renderDlg();
+  entryDlg.showModal();
+}
+
+function dlgPreview() {
   document.getElementById("dlgPreview").textContent =
     "= " + fmtPts(dlgState.blocks * dlgState.intensity) + " Punkte";
 }
 
+function renderDlg() {
+  document.getElementById("dlgBlocksLabel").textContent =
+    dlgState.blocks + (dlgState.blocks === 1 ? " Block" : " Blöcke");
+  document.getElementById("dlgMinutesLabel").textContent = fmtDuration(dlgState.blocks);
+  const match = MET_OPTIONS.find(a => Math.abs(a.intensity - dlgState.intensity) < 0.005);
+  document.getElementById("dlgInt").value = match ? String(match.intensity) : "custom";
+  document.getElementById("dlgIntCustomWrap").classList.toggle("hidden", !!match);
+  if (!match) document.getElementById("dlgIntCustom").value = r2(dlgState.intensity);
+  dlgPreview();
+}
+
+document.getElementById("dlgInt").addEventListener("change", (e) => {
+  if (e.target.value === "custom") {
+    document.getElementById("dlgIntCustomWrap").classList.remove("hidden");
+    const inp = document.getElementById("dlgIntCustom");
+    inp.value = r2(dlgState.intensity);
+    inp.focus();
+  } else {
+    dlgState.intensity = parseFloat(e.target.value);
+    renderDlg();
+  }
+});
+document.getElementById("dlgIntCustom").addEventListener("input", (e) => {
+  const v = parseFloat(e.target.value);
+  if (!isNaN(v) && v > 0) { dlgState.intensity = v; dlgPreview(); }
+});
+
+/* Eintrag löschen – bei ⚡-Einträgen auch das Häkchen im Wochenplan lösen */
+function deleteEntry(e) {
+  if (e.auto) {
+    const i = e.auto.indexOf(":");
+    const w = S.weeks[e.auto.slice(0, i)];
+    if (w) { delete w.st[e.auto.slice(i + 1)]; save(); }
+  }
+  entries = entries.filter(x => x.id !== e.id);
+  BT.save();
+}
+
 document.getElementById("blockMinus").addEventListener("click", () => {
-  if (dlgState.blocks > 1) { dlgState.blocks--; renderDlg(); }
+  if (dlgState.blocks > 1) {
+    dlgState.blocks--;
+    document.getElementById("dlgBlocksLabel").textContent = dlgState.blocks + (dlgState.blocks === 1 ? " Block" : " Blöcke");
+    document.getElementById("dlgMinutesLabel").textContent = fmtDuration(dlgState.blocks);
+    dlgPreview();
+  }
 });
 document.getElementById("blockPlus").addEventListener("click", () => {
-  if (dlgState.blocks < 40) { dlgState.blocks++; renderDlg(); }
+  if (dlgState.blocks < 40) {
+    dlgState.blocks++;
+    document.getElementById("dlgBlocksLabel").textContent = dlgState.blocks + (dlgState.blocks === 1 ? " Block" : " Blöcke");
+    document.getElementById("dlgMinutesLabel").textContent = fmtDuration(dlgState.blocks);
+    dlgPreview();
+  }
+});
+document.getElementById("dlgDelete").addEventListener("click", () => {
+  const e = entries.find(x => x.id === dlgState.editId);
+  if (!e || !confirm('"' + e.activity + '" löschen?')) return;
+  deleteEntry(e);
+  entryDlg.close();
+  renderPunkte(); renderWoche(); renderVerlauf();
 });
 document.getElementById("dlgCancel").addEventListener("click", () => entryDlg.close());
 document.getElementById("dlgSave").addEventListener("click", () => {
@@ -1109,15 +1427,18 @@ document.getElementById("dlgSave").addEventListener("click", () => {
   const date = document.getElementById("dlgDate").value;
   if (!activity) { toast("Bitte Aktivität benennen"); return; }
   if (!date) { toast("Bitte Datum wählen"); return; }
-  entries.push({
-    id: Date.now(), date, activity,
-    blocks: dlgState.blocks, intensity: dlgState.intensity,
-  });
+  const edit = dlgState.editId ? entries.find(x => x.id === dlgState.editId) : null;
+  if (edit) {
+    Object.assign(edit, { activity, date, blocks: dlgState.blocks, intensity: dlgState.intensity });
+    if (edit.auto) edit.edited = true;   // von Hand geändert: nicht mehr automatisch überschreiben
+  } else {
+    entries.push({ id: newId(), date, activity, blocks: dlgState.blocks, intensity: dlgState.intensity });
+  }
   BT.save();
   entryDlg.close();
   weekOffset += Math.round((mondayOf(parseIso(date)) - viewMonday()) / 604800000);
   renderPunkte(); renderWoche(); renderVerlauf();
-  toast("+" + fmtPts(dlgState.blocks * dlgState.intensity) + " Punkte 💪");
+  toast(edit ? "Eintrag aktualisiert ✓" : "+" + fmtPts(dlgState.blocks * dlgState.intensity) + " Punkte 💪");
 });
 
 /* ---------- Ziel-Dialog ---------- */
@@ -1154,7 +1475,7 @@ function buildMarkdown() {
     applyErsatz(days, wk);
     let total = 0, done = 0;
     days.forEach(l => l.forEach(s => {
-      if (s.kind !== "opt") { total++; if (wk.st[s.sid] === "done") done++; }
+      if (counts(s)) { total++; if (wk.st[s.sid] === "done") done++; }
     }));
     md += "**Trainingsplan:** " + done + " / " + total + " Einheiten erledigt\n";
   }
@@ -1239,50 +1560,50 @@ const CHALLENGE = {
   goal: "In 6 Wochen zu 10 sauberen Klimmzügen am Stück",
   target: 10,
   rule: "Sauber heißt: aus dem toten Hang, ohne Schwung, Kinn über die Stange, kontrolliert absenken. Qualität schlägt Anzahl – lieber eine Wiederholung weniger.",
-  points: { intensity: 2.28, blocks: 2 },
+  points: { intensity: 2.28, blocks: 1 },
   activity: "Klimmzug-Training",
   weeks: [
     { title: "Basis schaffen",
       focus: "Ausgangslage klären und die Schulterblätter arbeiten lassen – die Grundlage jedes sauberen Klimmzugs.",
       sessions: [
-        { t: "Eingangstest & Hängen", d: "~20 min", items: [["Aufwärmen", "5 min Schultern mobilisieren + Band-Außenrotation"], ["🎯 Eingangstest", "Max. saubere Klimmzüge – Ergebnis oben eintragen!"], ["Dead Hang", "3 × 20–30 s hängen, Schultern aktiv"], ["Scapular Pulls", "3 × 5 – nur die Schulterblätter ziehen"]] },
-        { t: "Negative I", d: "~20 min", items: [["Aufwärmen", "5 min + 2 × 10 s Hang"], ["Negative Klimmzüge", "3 × 3 – hochspringen, 3–5 s langsam ablassen"], ["Rudern", "3 × 8 (Ringe, Tisch- oder Langhantelrudern)"], ["Hollow Body Hold", "3 × 15–20 s"]] },
-        { t: "Zugkraft", d: "~20 min", items: [["Scapular Pulls", "3 × 6"], ["Negative Klimmzüge", "3 × 3"], ["Rudern oder Band-Latzug", "3 × 10"], ["Dead Hang", "2 × 20 s zum Abschluss"]] },
+        { t: "Eingangstest & Hängen", d: "~15 min", items: [["Aufwärmen", "5 min Schultern mobilisieren + Band-Außenrotation"], ["🎯 Eingangstest", "Max. saubere Klimmzüge – Ergebnis oben eintragen!"], ["Dead Hang", "3 × 20–30 s hängen, Schultern aktiv"], ["Scapular Pulls", "3 × 5 – nur die Schulterblätter ziehen"]] },
+        { t: "Negative I", d: "~15 min", items: [["Aufwärmen", "5 min + 2 × 10 s Hang"], ["Negative Klimmzüge", "3 × 3 – hochspringen, 3–5 s langsam ablassen"], ["Rudern", "3 × 8 (Ringe, Tisch- oder Langhantelrudern)"], ["Hollow Body Hold", "3 × 15–20 s"]] },
+        { t: "Zugkraft", d: "~15 min", items: [["Scapular Pulls", "3 × 6"], ["Negative Klimmzüge", "3 × 3"], ["Rudern oder Band-Latzug", "3 × 10"], ["Dead Hang", "2 × 20 s zum Abschluss"]] },
       ] },
     { title: "Exzentrik ausbauen",
       focus: "Langsame Negative sind der stärkste Hebel auf dem Weg zum ersten sauberen Klimmzug.",
       sessions: [
-        { t: "Negative II", d: "~20 min", items: [["Aufwärmen", "5 min + Scapular Pulls 2 × 5"], ["Negative Klimmzüge", "4 × 3 – jetzt 5 s ablassen"], ["Hollow Body Hold", "3 × 20 s"]] },
-        { t: "Rücken & Schulterschutz", d: "~20 min", items: [["Rudern", "4 × 8, etwas schwerer"], ["Face Pulls / Band-Außenrotation", "3 × 12"], ["Dead Hang aktiv", "3 × 20 s"]] },
-        { t: "Negative + erste Versuche", d: "~20 min", items: [["Negative Klimmzüge", "4 × 3"], ["Band-Klimmzüge", "2 × 5 mit kräftigem Band"], ["Hollow Body Hold", "3 × 20 s"]] },
+        { t: "Negative II", d: "~15 min", items: [["Aufwärmen", "5 min + Scapular Pulls 2 × 5"], ["Negative Klimmzüge", "4 × 3 – jetzt 5 s ablassen"], ["Hollow Body Hold", "3 × 20 s"]] },
+        { t: "Rücken & Schulterschutz", d: "~15 min", items: [["Rudern", "4 × 8, etwas schwerer"], ["Face Pulls / Band-Außenrotation", "3 × 12"], ["Dead Hang aktiv", "3 × 20 s"]] },
+        { t: "Negative + erste Versuche", d: "~15 min", items: [["Negative Klimmzüge", "4 × 3"], ["Band-Klimmzüge", "2 × 5 mit kräftigem Band"], ["Hollow Body Hold", "3 × 20 s"]] },
       ] },
     { title: "Band-Klimmzüge",
       focus: "Volumen sammeln mit Unterstützung – das Band wird von Einheit zu Einheit dünner.",
       sessions: [
-        { t: "Band-Volumen", d: "~20 min", items: [["Band-Klimmzüge", "4 × 5"], ["Negative Klimmzüge", "2 × 3"], ["Scapular Pulls", "3 × 8"]] },
-        { t: "Rücken & Rumpf", d: "~20 min", items: [["Rudern", "4 × 10"], ["Face Pulls", "3 × 12"], ["Hollow Body Hold", "3 × 25 s"]] },
-        { t: "Dünneres Band", d: "~20 min", items: [["Band-Klimmzüge", "5 × 4 mit dünnerem Band"], ["Versuch ohne Band", "1–2 saubere Versuche – nur wenn frisch!"], ["Dead Hang", "2 × 25 s"]] },
+        { t: "Band-Volumen", d: "~15 min", items: [["Band-Klimmzüge", "4 × 5"], ["Negative Klimmzüge", "2 × 3"], ["Scapular Pulls", "3 × 8"]] },
+        { t: "Rücken & Rumpf", d: "~15 min", items: [["Rudern", "4 × 10"], ["Face Pulls", "3 × 12"], ["Hollow Body Hold", "3 × 25 s"]] },
+        { t: "Dünneres Band", d: "~15 min", items: [["Band-Klimmzüge", "5 × 4 mit dünnerem Band"], ["Versuch ohne Band", "1–2 saubere Versuche – nur wenn frisch!"], ["Dead Hang", "2 × 25 s"]] },
       ] },
     { title: "Erste saubere Wiederholungen",
       focus: "Einzelwiederholungen mit viel Pause – jede einzelne technisch perfekt, kein Schwung.",
       sessions: [
-        { t: "Cluster-Singles", d: "~25 min", items: [["Aufwärmen", "5 min + 2 leichte Band-Klimmzüge"], ["Klimmzug-Singles", "6–10 × 1, je 45–60 s Pause"], ["Band-Klimmzüge", "2 × 5 zum Auffüllen"]] },
-        { t: "Kraft & Rumpf", d: "~20 min", items: [["Rudern", "4 × 8 schwer"], ["Negative Klimmzüge", "2 × 3"], ["Core-Zirkel", "Plank / Side Plank / Dead Bug à 30 s"]] },
-        { t: "Doppel", d: "~20 min", items: [["Klimmzüge", "5 × 2 (oder 8 × 1)"], ["Band-Klimmzüge", "2 × 5"], ["Dead Hang", "2 × 30 s"]] },
+        { t: "Cluster-Singles", d: "~15 min", items: [["Aufwärmen", "5 min + 2 leichte Band-Klimmzüge"], ["Klimmzug-Singles", "6 × 1, je 45–60 s Pause"]] },
+        { t: "Kraft & Rumpf", d: "~15 min", items: [["Rudern", "4 × 8 schwer"], ["Negative Klimmzüge", "2 × 3"], ["Core-Zirkel", "Plank / Side Plank / Dead Bug à 30 s"]] },
+        { t: "Doppel", d: "~15 min", items: [["Klimmzüge", "5 × 2 (oder 8 × 1)"], ["Band-Klimmzüge", "2 × 5"], ["Dead Hang", "2 × 30 s"]] },
       ] },
     { title: "Volumen aufbauen",
       focus: "Mehrere submaximale Sätze – immer 1–2 Wiederholungen im Tank lassen.",
       sessions: [
-        { t: "Submaximale Sätze", d: "~25 min", items: [["Klimmzüge", "5 Sätze mit ~60 % deines Bestwerts, 2–3 min Pause"], ["Scapular Pulls", "2 × 8"]] },
-        { t: "Rücken & Rumpf", d: "~20 min", items: [["Rudern", "4 × 10"], ["Face Pulls", "3 × 12"], ["Hollow Body Hold", "3 × 25 s"]] },
-        { t: "Leiter + Zwischentest", d: "~25 min", items: [["Klimmzug-Leiter", "1-2-3-1-2-3, kurze Pausen"], ["🎯 Zwischentest", "Max-Versuch – Ergebnis oben eintragen"]] },
+        { t: "Submaximale Sätze", d: "~15 min", items: [["Klimmzüge", "4 Sätze mit ~60 % deines Bestwerts, 2 min Pause"]] },
+        { t: "Rücken & Rumpf", d: "~15 min", items: [["Rudern", "4 × 10"], ["Face Pulls", "3 × 12"], ["Hollow Body Hold", "3 × 25 s"]] },
+        { t: "Leiter + Zwischentest", d: "~15 min", items: [["Klimmzug-Leiter", "1-2-3, kurze Pausen"], ["🎯 Zwischentest", "Max-Versuch – Ergebnis oben eintragen"]] },
       ] },
     { title: "Testwoche",
       focus: "Frisch werden und abliefern: wenig Volumen, viel Spannung – dann der große Test.",
       sessions: [
-        { t: "Locker bleiben", d: "~20 min", items: [["Klimmzüge", "3 Sätze à ~50 %, technisch perfekt"], ["Mobility", "10 min Schulter & Lat"]] },
+        { t: "Locker bleiben", d: "~15 min", items: [["Klimmzüge", "3 Sätze à ~50 %, technisch perfekt"], ["Mobility", "10 min Schulter & Lat"]] },
         { t: "Aktivierung", d: "~10 min", items: [["Dead Hang", "2 × 20 s"], ["Scapular Pulls", "2 × 5"], ["Einzelne Klimmzüge", "1–2 Stück – frisch bleiben"]] },
-        { t: "🎯 Finaler Test", d: "~20 min", items: [["Gut aufwärmen", "10 min inkl. 2–3 leichten Klimmzügen"], ["Finaler Test", "10 saubere Klimmzüge am Stück – du schaffst das! 💪"], ["Ergebnis eintragen", "oben über den Test-Button"]] },
+        { t: "🎯 Finaler Test", d: "~15 min", items: [["Gut aufwärmen", "8 min inkl. 2–3 leichten Klimmzügen"], ["Finaler Test", "10 saubere Klimmzüge am Stück – du schaffst das! 💪"], ["Ergebnis eintragen", "oben über den Test-Button"]] },
       ] },
   ],
 };
@@ -1469,6 +1790,10 @@ document.getElementById("wNext").onclick = () => { weekOffset++; openSess = {}; 
 document.getElementById("pPrev").onclick = () => { weekOffset--; openSess = {}; renderWoche(); renderPunkte(); };
 document.getElementById("pNext").onclick = () => { weekOffset++; openSess = {}; renderWoche(); renderPunkte(); };
 document.getElementById("setupHead").onclick = () => { setupOpen = !setupOpen; renderWoche(); };
+document.getElementById("yPrev").onclick = () => { statYear--; renderVerlauf(); };
+document.getElementById("yNext").onclick = () => {
+  if (statYear < new Date().getFullYear()) { statYear++; renderVerlauf(); }
+};
 [["cfgHb", "hb"], ["cfgTb", "tb"], ["cfgFf", "ff"]].forEach(([id, prop]) => {
   document.getElementById(id).onchange = (e) => {
     curWeek().wk.cfg[prop] = e.target.checked; save(); renderWoche();
@@ -1476,6 +1801,17 @@ document.getElementById("setupHead").onclick = () => { setupOpen = !setupOpen; r
 });
 document.getElementById("cfgSpiel").onchange = (e) => {
   curWeek().wk.cfg.spiel = e.target.value; save(); renderWoche();
+};
+[["cfgHbDay", "hb"], ["cfgTbDay", "tb"], ["cfgFfDay", "ff"]].forEach(([id, prop]) => {
+  document.getElementById(id).onchange = (e) => {
+    const wk = curWeek().wk;
+    wk.cfg.d = wk.cfg.d || {};
+    wk.cfg.d[prop] = parseInt(e.target.value, 10);
+    save(); renderWoche(); renderVerlauf();
+  };
+});
+document.getElementById("cfgDaysReset").onclick = () => {
+  delete curWeek().wk.cfg.d; save(); renderWoche(); renderVerlauf();
 };
 document.getElementById("btnReset").onclick = () => {
   if (confirm("Wirklich alle Daten löschen? (Wochenpläne, Häkchen, Punkte-Einträge und Wochenziel)")) {
