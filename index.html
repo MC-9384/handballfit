@@ -287,6 +287,8 @@
     padding: 4px 8px; border-radius: 10px;
   }
   nav button .ico { font-size: 1.25rem; }
+  nav button { padding-left: 2px; padding-right: 2px; flex: 1; min-width: 0; }
+  .score-card #ePoints { color: var(--regen); }
   nav button.active { color: var(--accent); }  /* Monats- und Jahresbilanz */
   .mrow { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: .76rem; }
   .mrow .mn { width: 32px; color: var(--muted); flex-shrink: 0; }
@@ -453,6 +455,30 @@
     </div>
   </section>
 
+  <!-- TAB: ERHOLUNG -->
+  <section id="tab-erholung" class="hidden">
+    <div class="week-nav">
+      <button id="ePrev">‹</button>
+      <div class="week-label"><b id="eTitle"></b><span id="eRange"></span></div>
+      <button id="eNext">›</button>
+    </div>
+
+    <div class="card score-card">
+      <div class="points" id="ePoints">0</div>
+      <div class="sub" id="eStats">Noch keine Erholung</div>
+      <div class="bar" style="margin-top:12px;"><i id="eBar" style="width:0%;background:var(--regen);"></i></div>
+      <div class="goal-hint" id="eGoalHint"></div>
+      <div class="goal-hint" id="eYearHint"></div>
+      <button class="goal-btn" id="eGoalBtn">Wochenziel Erholung: <span id="eGoalVal">–</span> Punkte</button>
+    </div>
+
+    <h2>Erholung eintragen</h2>
+    <div class="quick-grid" id="regenGrid"></div>
+
+    <h2>Erholung dieser Woche</h2>
+    <div id="regenList"></div>
+  </section>
+
   <!-- TAB: HERAUSFORDERUNGEN -->
   <section id="tab-challenge" class="hidden">
     <h2>Herausforderungen</h2>
@@ -537,7 +563,7 @@
     <div class="card">
       <p class="info-p">Jede Aktivität zählt: <b>Dauer in 15-Minuten-Blöcken × Punkte pro Block</b> (MET-Wert ÷ 3,5). Die Dauer wählst du in 15er-Schritten und korrigierst sie mit − / + minutengenau. Zu den Aktivitäten gibt es die Stufen <b>locker, mittel, intensiv und sehr intensiv</b>. Plan-Einheiten zählen beim Abhaken automatisch (⚡). Jeden Eintrag kannst du antippen und ändern.</p>
       <p class="info-p"><b>Rad zur Arbeit:</b> ein Eintrag = Hin- und Rückweg (8,8 km, ca. 25 min) und zählt für die 90-Fahrten-Challenge.</p>
-      <p class="info-p"><b>Regeneration</b> (Mobility, Yoga, Sauna, Spaziergang) bringt ebenfalls Punkte.</p>
+      <p class="info-p"><b>Erholung</b> (Spazierengehen, Mobility, Yoga, Sauna und Regenerationseinheiten aus dem Plan) zählt im Tab „Erholung“ getrennt und nicht zum Wochen- oder Jahresziel.</p>
     </div>
     <h2>Daten</h2>
     <div class="card">
@@ -554,6 +580,7 @@
 <nav>
   <button data-tab="woche" class="active"><span class="ico">📅</span>Woche</button>
   <button data-tab="punkte"><span class="ico">🏅</span>Punkte</button>
+  <button data-tab="erholung"><span class="ico">🌿</span>Erholung</button>
   <button data-tab="challenge"><span class="ico">🎯</span>Ziele</button>
   <button data-tab="workouts"><span class="ico">💪</span>Workouts</button>
   <button data-tab="verlauf"><span class="ico">📈</span>Verlauf</button>
@@ -638,7 +665,7 @@
 
 <dialog id="goalDialog">
   <div class="dialog-body">
-    <h3>Wochenziel</h3>
+    <h3 id="goalTitle">Wochenziel</h3>
     <div class="field">
       <label>Punkte pro Woche</label>
       <input type="number" id="goalInput" min="0" step="5" inputmode="numeric">
@@ -1018,7 +1045,7 @@ function renderWoche() {
       html += '<span class="sess-badge ' + info.cls + '">' + info.badge + "</span>";
       const sp = sidMeta[s.sid];
       html += '<div class="sess-info" data-open="' + s.sid + '"><div class="t">' + esc(info.t) + '</div><div class="d">' + esc(info.sub) +
-        ' · <span class="sp">' + fmtPts(sp.blocks * sp.intensity) + ' P.</span></div>';
+        ' · <span class="sp">' + fmtPts(sp.blocks * sp.intensity) + (isRegen({ auto: true, activity: info.t }) ? ' P. Erholung' : ' P.') + '</span></div>';
       if (s.note) html += '<div class="sess-note">' + esc(s.note) + "</div>";
       html += "</div>";
       html += '<div class="sess-actions">';
@@ -1150,7 +1177,7 @@ const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "S
 
 function renderJahr() {
   const now = new Date();
-  const list = entries.filter(e => e.date.slice(0, 4) === String(statYear));
+  const list = yearEntries(statYear);
   const months = Array.from({ length: 12 }, () => 0);
   const acts = {};
   let blocks = 0;
@@ -1200,7 +1227,7 @@ function renderJahr() {
 
 /* ---------- Jahresziel & Jahresrückblick ---------- */
 const entryPts = e => e.blocks * e.intensity;
-function yearEntries(y) { return entries.filter(e => e.date.slice(0, 4) === String(y)); }
+function yearEntries(y, regen) { return entries.filter(e => e.date.slice(0, 4) === String(y) && isRegen(e) === !!regen); }
 function yearPoints(y) { return r2(yearEntries(y).reduce((s, e) => s + entryPts(e), 0)); }
 function yearGoals() { try { return JSON.parse(localStorage.getItem("hb_yeargoal")) || {}; } catch (e) { return {}; } }
 function yearGoal(y) { const g = yearGoals()[y]; return g != null ? g : 1600; }
@@ -1321,8 +1348,7 @@ function renderVerlauf() {
     const sun = new Date(mon); sun.setDate(sun.getDate() + 6);
     const pct = total ? Math.round(done / total * 100) : 0;
     const sunIso = isoDate(sun);
-    const wpts = entries.filter(e => e.date >= wk.mon && e.date <= sunIso)
-      .reduce((s2, e) => s2 + e.blocks * e.intensity, 0);
+    const wpts = sumPts(weekEntriesFor(mon));
     html += '<div class="hist-row"><div><div class="wk">' + esc(key.replace("-W", " · KW ")) + '</div><div class="range">' + fmtDate(mon) + "–" + fmtDate(sun) + " · " + fmtPts(wpts) + ' P.</div></div>';
     html += '<div class="bar"><i style="width:' + pct + '%;display:block;height:100%;background:var(--accent);border-radius:6px;"></i></div>';
     html += '<div class="cnt">' + done + "/" + total + "</div></div>";
@@ -1359,7 +1385,7 @@ const ACTIVITIES = [
   { id: "tabata",   name: "Tabata",            emoji: "🔥", lv: [2.00, 2.28, 2.57, 3.00], def: 2, min: 60 },
   { id: "kraft",    name: "Krafttraining",     emoji: "🏋️", lv: [1.43, 1.72, 2.28, 2.57], def: 2, min: 60 },
   { id: "joggen",   name: "Joggen",            emoji: "🏃", lv: [2.00, 2.57, 3.00, 3.43], def: 0, min: 45 },
-  { id: "gehen",    name: "Spazierengehen",    emoji: "🚶", lv: [1.00, 1.23, 1.43, 1.80], def: 0, min: 30 },
+  { id: "gehen",    name: "Spazierengehen",    emoji: "🚶", lv: [1.00, 1.23, 1.43, 1.80], def: 0, min: 30, regen: true },
   { id: "mobility", name: "Mobility & Dehnen", emoji: "🧘", lv: [0.66, 0.80, 1.00, 1.14], def: 0, min: 20, regen: true },
   { id: "yoga",     name: "Yoga",              emoji: "🕉️", lv: [0.71, 0.86, 1.14, 1.43], def: 1, min: 45, regen: true },
   { id: "sauna",    name: "Sauna",             emoji: "🧖", lv: null, fix: 0.43, min: 30, regen: true },
@@ -1409,12 +1435,20 @@ function fmtLong(d) {
   return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + d.getFullYear();
 }
 
-function weekEntriesFor(mon) {
+/* Erholung zählt getrennt: Mobility, Yoga, Sauna und die Regenerationseinheiten aus dem Plan */
+function isRegen(e) {
+  if (actById(e.type || guessType(e.activity)).regen && e.type) return true;
+  if (e.auto) return Object.entries(WORKOUTS).some(([id, w]) => w.cat === "regen" && id !== "aktivierung" && w.name === e.activity);
+  return !!actById(e.type || guessType(e.activity)).regen;
+}
+const sumPts = list => r2(list.reduce((s, e) => s + e.blocks * e.intensity, 0));
+function regenGoal() { const g = parseInt(localStorage.getItem("hb_regengoal"), 10); return isNaN(g) ? 5 : g; }
+function weekEntriesFor(mon, regen) {
   const start = isoDate(mon);
   const sun = new Date(mon); sun.setDate(sun.getDate() + 6);
   const end = isoDate(sun);
   return entries
-    .filter(e => e.date >= start && e.date <= end)
+    .filter(e => e.date >= start && e.date <= end && isRegen(e) === !!regen)
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
 }
 function weekPoints(mon) { return r2(weekEntriesFor(mon).reduce((s, e) => s + e.blocks * e.intensity, 0)); }
@@ -1489,7 +1523,11 @@ function renderPunkte() {
   if (!list.length) {
     listEl.innerHTML = '<div class="empty">Tippe oben auf eine Aktivität – oder hake im Wochenplan eine Einheit ab.</div>';
   }
-  for (const e of list) {
+  for (const e of list) listEl.appendChild(entryRow(e));
+  renderErholung();
+}
+
+function entryRow(e) {
     const d = parseIso(e.date);
     const div = document.createElement("div");
     div.className = "entry";
@@ -1507,8 +1545,26 @@ function renderPunkte() {
         deleteEntry(e); renderPunkte(); renderWoche(); renderVerlauf();
       }
     });
-    listEl.appendChild(div);
-  }
+    return div;
+}
+
+function renderErholung() {
+  const mon = viewMonday();
+  const sun = new Date(mon); sun.setDate(sun.getDate() + 6);
+  document.getElementById("eTitle").textContent = "KW " + isoWeek(mon).w + (weekOffset === 0 ? " · diese Woche" : "");
+  document.getElementById("eRange").textContent = fmtDate(mon) + " – " + fmtDate(sun) + sun.getFullYear();
+  const list = weekEntriesFor(mon, true), pts = sumPts(list), goal = regenGoal();
+  document.getElementById("ePoints").textContent = fmtPts(pts);
+  document.getElementById("eStats").textContent = list.length
+    ? list.length + (list.length === 1 ? " Einheit · " : " Einheiten · ") + fmtDuration(list.reduce((s, e) => s + e.blocks, 0))
+    : "Noch keine Erholung";
+  document.getElementById("eBar").style.width = (goal ? Math.min(100, Math.round(pts / goal * 100)) : 0) + "%";
+  document.getElementById("eGoalHint").textContent = goal ? (pts >= goal ? "🌿 Wochenziel erreicht!" : Math.round(pts / goal * 100) + " % vom Wochenziel") : "";
+  document.getElementById("eGoalVal").textContent = goal;
+  document.getElementById("eYearHint").textContent = sun.getFullYear() + " gesamt: " + fmtPts(sumPts(yearEntries(sun.getFullYear(), true))) + " Punkte";
+  const el = document.getElementById("regenList");
+  el.innerHTML = list.length ? "" : '<div class="empty">Tippe oben auf eine Aktivität – oder hake im Wochenplan eine Regenerationseinheit ab.</div>';
+  for (const e of list) el.appendChild(entryRow(e));
 }
 
 /* ---------- Schnellwahl & Eintrag-Dialog ---------- */
@@ -1520,7 +1576,7 @@ for (const a of ACTIVITIES) {
   btn.innerHTML = '<span class="emoji">' + a.emoji + '</span><span><span class="label"></span><span class="meta">' + meta + "</span></span>";
   btn.querySelector(".label").textContent = a.name;
   btn.addEventListener("click", () => openEntryDialog(a.id));
-  quickGrid.appendChild(btn);
+  document.getElementById(a.regen ? "regenGrid" : "quickGrid").appendChild(btn);
 }
 
 const entryDlg = document.getElementById("entryDialog");
@@ -1635,19 +1691,28 @@ document.getElementById("dlgSave").addEventListener("click", () => {
   entryDlg.close();
   weekOffset += Math.round((mondayOf(parseIso(date)) - viewMonday()) / 604800000);
   renderPunkte(); renderWoche(); renderVerlauf();
-  toast(edit ? "Eintrag aktualisiert ✓" : "+" + fmtPts(dlgState.min / 15 * dlgState.intensity) + " Punkte 💪");
+  const rg = isRegen({ type: dlgState.type, activity });
+  toast(edit ? "Eintrag aktualisiert ✓" : "+" + fmtPts(dlgState.min / 15 * dlgState.intensity) + (rg ? " Erholungspunkte 🌿" : " Punkte 💪"));
 });
 
 /* ---------- Ziel-Dialog ---------- */
 const goalDlg = document.getElementById("goalDialog");
-document.getElementById("goalBtn").addEventListener("click", () => {
-  document.getElementById("goalInput").value = BT.goal();
+let goalForRegen = false;
+function openGoal(regen) {
+  goalForRegen = regen;
+  document.getElementById("goalTitle").textContent = regen ? "Wochenziel Erholung" : "Wochenziel";
+  document.getElementById("goalInput").step = regen ? 1 : 5;
+  document.getElementById("goalInput").value = regen ? regenGoal() : BT.goal();
   goalDlg.showModal();
-});
+}
+document.getElementById("goalBtn").addEventListener("click", () => openGoal(false));
+document.getElementById("eGoalBtn").addEventListener("click", () => openGoal(true));
 document.getElementById("goalCancel").addEventListener("click", () => goalDlg.close());
 document.getElementById("goalSave").addEventListener("click", () => {
   const g = parseInt(document.getElementById("goalInput").value, 10);
-  if (!isNaN(g) && g >= 0) { BT.setGoal(g); goalDlg.close(); renderPunkte(); renderWoche(); }
+  if (isNaN(g) || g < 0) return;
+  if (goalForRegen) localStorage.setItem("hb_regengoal", String(g)); else BT.setGoal(g);
+  goalDlg.close(); renderPunkte(); renderWoche();
 });
 
 /* ---------- Markdown-Wochenbericht ---------- */
@@ -1705,6 +1770,12 @@ function buildMarkdown() {
     md += "*Keine Einheiten in dieser Woche erfasst.*\n";
   }
 
+  const rl = weekEntriesFor(mon, true);
+  if (rl.length) {
+    md += "\n## Erholung & Regeneration\n\n**Erholungspunkte:** " + fmtPts(sumPts(rl)) + " / " + regenGoal() + "\n\n";
+    md += "| Tag | Aktivität | Dauer | Punkte |\n|---|---|---|---|\n";
+    for (const e of rl) md += "| " + weekdayName(parseIso(e.date)) + " | " + e.activity + " | " + fmtDuration(e.blocks) + " | " + fmtPts(e.blocks * e.intensity) + " |\n";
+  }
   md += "\n---\n#gesundheit #sport #wochenbericht\n";
   return md;
 }
@@ -1998,7 +2069,7 @@ document.getElementById("chalTestSave").addEventListener("click", () => {
 });
 
 /* ---------- Datensicherung ---------- */
-const BACKUP_KEYS = [KEY, "bt_entries", "bt_goal", "hb_yeargoal"];
+const BACKUP_KEYS = [KEY, "bt_entries", "bt_goal", "hb_yeargoal", "hb_regengoal"];
 function buildBackup() {
   const data = {};
   for (const k of BACKUP_KEYS) { const v = localStorage.getItem(k); if (v !== null) data[k] = v; }
@@ -2052,9 +2123,9 @@ restoreInput.onchange = async () => {
 document.querySelectorAll("nav button").forEach(b => {
   b.onclick = () => {
     document.querySelectorAll("nav button").forEach(x => x.classList.toggle("active", x === b));
-    ["woche", "punkte", "challenge", "workouts", "verlauf", "info"].forEach(t =>
+    ["woche", "punkte", "erholung", "challenge", "workouts", "verlauf", "info"].forEach(t =>
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== b.dataset.tab));
-    if (b.dataset.tab === "punkte") renderPunkte();
+    if (b.dataset.tab === "punkte" || b.dataset.tab === "erholung") renderPunkte();
     if (b.dataset.tab === "challenge") renderChallenge();
     if (b.dataset.tab === "verlauf") renderVerlauf();
     if (b.dataset.tab === "woche") renderWoche();
@@ -2062,6 +2133,8 @@ document.querySelectorAll("nav button").forEach(b => {
 });
 document.getElementById("wPrev").onclick = () => { weekOffset--; openSess = {}; renderWoche(); renderPunkte(); };
 document.getElementById("wNext").onclick = () => { weekOffset++; openSess = {}; renderWoche(); renderPunkte(); };
+document.getElementById("ePrev").onclick = () => { weekOffset--; openSess = {}; renderWoche(); renderPunkte(); };
+document.getElementById("eNext").onclick = () => { weekOffset++; openSess = {}; renderWoche(); renderPunkte(); };
 document.getElementById("pPrev").onclick = () => { weekOffset--; openSess = {}; renderWoche(); renderPunkte(); };
 document.getElementById("pNext").onclick = () => { weekOffset++; openSess = {}; renderWoche(); renderPunkte(); };
 document.getElementById("setupHead").onclick = () => { setupOpen = !setupOpen; renderWoche(); };
@@ -2094,6 +2167,7 @@ document.getElementById("btnReset").onclick = () => {
     localStorage.removeItem("bt_entries");
     localStorage.removeItem("bt_goal");
     localStorage.removeItem("hb_yeargoal");
+    localStorage.removeItem("hb_regengoal");
     S = load(); entries = []; weekOffset = 0; openSess = {};
     renderSettings(); renderWoche(); renderVerlauf(); renderPunkte();
   }
