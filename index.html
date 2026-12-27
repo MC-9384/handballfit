@@ -3,39 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#16181d">
+<meta name="theme-color" content="#073b66">
 <title>HandballFit</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
   :root {
-    --bg: #f5f5f4;
-    --card: #ffffff;
-    --text: #1c1917;
-    --muted: #78716c;
-    --accent: #e8590c;
-    --accent-soft: #fff1e8;
-    --dark: #16181d;
-    --border: #e7e5e4;
-    --ok: #2e7d32;
-    --hb: #e8590c;
-    --spiel: #111111;
-    --tb: #c62828;
-    --ff: #7b1fa2;
-    --lauf: #1565c0;
-    --gym: #37474f;
-    --ath: #f9a825;
-    --regen: #2e7d32;
-    --int1: #8fbf9f;
-    --int2: #4da674;
-    --int3: #e8963e;
-    --int4: #d9534f;
-    --radius: 14px;
+    --bg: #eef3f8; --card: #ffffff; --text: #16212e; --muted: #5b6b7b;
+    --accent: #b93a0a; --accent-soft: #fdeee6; --blue: #0b4f8a; --navy: #073b66; --slate: #4b6578;
+    --soft: #e4eef6; --dark: #073b66; --border: #d5dee7; --ok: #1f7a3d;
+    --hb: #b93a0a; --spiel: #16212e; --tb: #a52a2a; --ff: #0b4f8a; --lauf: #1565c0;
+    --gym: #4b6578; --ath: #f2b01e; --regen: #2e7d4f;
+    --int1: #8fbf9f; --int2: #3f9a6b; --int3: #e0862f; --int4: #c0341d;
+    --radius: 6px;
+    --head: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif-condensed, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: Barlow, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     background: var(--bg); color: var(--text);
     padding-bottom: 84px;
   }
@@ -146,8 +132,8 @@
   .sess-detail { margin-top: 10px; background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: .82rem; }
   .sess-detail .focus { font-size: .76rem; color: var(--muted); margin-bottom: 8px; }
   .sess-detail ul { list-style: none; }
-  .sess-detail li { padding: 4px 0; border-bottom: 1px dashed var(--border); display: flex; justify-content: space-between; gap: 10px; }
-  .sess-detail li:last-child { border-bottom: none; }
+  .sess-detail > ul > li { padding: 4px 0; border-bottom: 1px dashed var(--border); display: flex; justify-content: space-between; gap: 10px; }
+  .sess-detail > ul > li:last-child { border-bottom: none; }
   .sess-detail li b { font-weight: 600; }
   .sess-detail li span { color: var(--muted); text-align: right; }
   .alt-btn {
@@ -344,6 +330,39 @@
   .link-btn { background: none; border: none; color: var(--accent); font: inherit; font-size: .72rem; font-weight: 600; cursor: pointer; padding: 2px 0; }
   .sess-info .sp { color: var(--accent); font-weight: 700; }
 
+  /* Handout-Stil */
+  header { border-bottom: 4px solid var(--accent); }
+  header h1 { font-family: var(--head); font-size: 1.6rem; }
+  header h1 span { color: #ffb08a; }
+  h2 { font-family: var(--head); font-size: 1.15rem; text-transform: none; letter-spacing: 0; color: var(--text); border-bottom: 2px solid var(--text); padding-bottom: 3px; }
+  .card, .day, .entry { box-shadow: none; border: 1px solid var(--border); }
+  .day-head .dn, .week-label b, .progress-card .num, .score-card .points, .stat-row .num, .chal-head b, .dialog-body h3, .regen-head b { font-family: var(--head); }
+  .day-head .dn, .week-label b, .chal-head b { font-size: 1.15rem !important; }
+  .score-card .points { font-size: 3rem; }
+  .sess-badge { border-radius: 3px; }
+  .sess-detail { background: var(--soft); }
+  .int-row button { font-size: .72rem; line-height: 1.25; }
+  .note-ok { font-size: .78rem; margin-top: 8px; }
+  .banner { background: var(--navy); color: #fff; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; font-size: .86rem; cursor: pointer; }
+  .chal-btns { display: flex; gap: 8px; margin-top: 12px; }
+  .btn:disabled { opacity: .45; }
+  /* Workout-Ansicht wie im Handout */
+  .wo-detail { margin-top: 12px; }
+  .wo-detail .focus { font-size: .8rem; color: var(--muted); margin-bottom: 8px; line-height: 1.5; }
+  .timebar { display: flex; gap: 2px; margin-bottom: 4px; }
+  .timebar i { font-style: normal; font-family: var(--head); font-weight: 700; color: #fff; text-align: center; padding: 8px 0; background: var(--blue); min-width: 24px; }
+  .wb-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--blue); color: #fff; padding: 7px 10px; margin-top: 12px; }
+  .wb-head b { font-family: var(--head); font-size: 1.1rem; }
+  .wb-head span { font-size: .68rem; text-align: right; }
+  .c-slate { background: var(--slate) !important; }
+  .c-red { background: var(--accent) !important; }
+  .ex { background: #fff; padding: 10px; border-bottom: 1px solid var(--border); }
+  .ex img { display: block; margin: 0 auto 6px; max-width: 100%; max-height: 130px; }
+  .ex b { display: block; font-family: var(--head); font-size: 1.1rem; }
+  .ex em { display: block; font-style: normal; font-weight: 700; font-size: .8rem; color: var(--accent); }
+  .ex ul { list-style: disc; padding-left: 18px; margin-top: 4px; font-size: .8rem; line-height: 1.45; }
+  .ex ul li { display: list-item; border: none; padding: 0; }
+  .wo-detail > .alt-btn, .wo-log { margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -356,6 +375,7 @@
 <main>
   <!-- TAB: WOCHE -->
   <section id="tab-woche">
+    <div class="banner hidden" id="reviewBanner"></div>
     <div class="week-nav">
       <button id="wPrev">‹</button>
       <div class="week-label"><b id="wTitle"></b><span id="wRange"></span></div>
@@ -379,7 +399,7 @@
         <div class="setup-grid">
           <label class="setup-toggle" id="tgHb"><input type="checkbox" id="cfgHb"> Handballtraining</label>
           <label class="setup-toggle" id="tgTb"><input type="checkbox" id="cfgTb"> Tabata</label>
-          <label class="setup-toggle" id="tgFf"><input type="checkbox" id="cfgFf"> Functional Fit</label>
+          <label class="setup-toggle" id="tgFf"><input type="checkbox" id="cfgFf"> HIT</label>
           <div class="setup-toggle" style="cursor:default;">
             <select id="cfgSpiel" style="border:none;background:transparent;font-family:inherit;font-size:.82rem;width:100%;">
               <option value="none">Kein Spiel</option>
@@ -391,7 +411,7 @@
         <div class="setup-days">
           <div class="setup-row"><span style="width:110px;">Handball am</span><select id="cfgHbDay"></select></div>
           <div class="setup-row"><span style="width:110px;">Tabata am</span><select id="cfgTbDay"></select></div>
-          <div class="setup-row"><span style="width:110px;">Functional am</span><select id="cfgFfDay"></select></div>
+          <div class="setup-row"><span style="width:110px;">HIT am</span><select id="cfgFfDay"></select></div>
           <div class="setup-foot"><span id="cfgDaysHint"></span><button type="button" class="link-btn hidden" id="cfgDaysReset">↺ Standardtage</button></div>
         </div>
       </div>
@@ -416,6 +436,7 @@
       <div class="sub" id="btStats">Noch keine Aktivität</div>
       <div class="bar" style="margin-top:12px;"><i id="btBar" style="width:0%"></i></div>
       <div class="goal-hint" id="goalHint"></div>
+      <div class="goal-hint" id="yearHint"></div>
       <button class="goal-btn" id="goalBtn">Wochenziel: <span id="goalVal">–</span> Punkte</button>
     </div>
 
@@ -458,6 +479,12 @@
       <div class="card"><div class="num" id="yUnits">0</div><div class="lbl">Einheiten</div></div>
     </div>
 
+    <h2>Jahresziel</h2>
+    <div class="card" id="yearGoalCard"></div>
+
+    <h2 id="reviewTitle">Jahresrückblick</h2>
+    <div class="card" id="reviewCard"></div>
+
     <h2>Punkte pro Monat</h2>
     <div class="card">
       <div id="monthChart"></div>
@@ -481,7 +508,7 @@
   <section id="tab-info" class="hidden">
     <h2>Ziel</h2>
     <div class="card info-p">
-      <p class="info-p">Diese App plant deine Trainingswoche rund um <b>Handball als Zielsportart</b>. Die festen Einheiten (Handball, Tabata, Functional Fitness) bilden das Gerüst – fällt eine aus oder steht ein Spiel an, passt sich der Plan an und schlägt passende Gym-Workouts oder Laufeinheiten vor.</p>
+      <p class="info-p">Diese App plant deine Trainingswoche rund um <b>Handball als Zielsportart</b>. Die festen Einheiten (Handball, Tabata, HIT) bilden das Gerüst – fällt eine aus oder steht ein Spiel an, passt sich der Plan an und schlägt passende Gym-Workouts oder Laufeinheiten vor.</p>
       <p class="info-p">Zusätzlich misst der <b>Punkte-Tab</b> deine gesamte Bewegung: Plan-Einheiten zählen beim Abhaken automatisch, Alltagsbewegung trägst du selbst ein.</p>
     </div>
     <h2>Die vier Säulen der Handball-Fitness</h2>
@@ -493,10 +520,10 @@
     </div>
     <h2>Wochenlogik</h2>
     <div class="card">
-      <p class="info-p"><b>Normale Woche:</b> Tabata (Mo) · Handball (Mi) · Functional Fit (Fr) · Lauf oder Gym am Wochenende.</p>
+      <p class="info-p"><b>Normale Woche:</b> Tabata (Mo) · Handball (Mi) · HIT (Fr, bei Bedarf im Wochen-Setup auf Do) · Lauf oder Gym am Wochenende.</p>
       <p class="info-p"><b>Spielwoche:</b> Am Tag vor dem Spiel nicht ausbelasten, kurze Aktivierung; am Tag danach aktive Regeneration.</p>
       <p class="info-p"><b>Regeneration:</b> Die App rechnet für jeden Tag die geplante Belastung in Punkten aus. Nach einem sehr harten Tag (ab 12 P., z. B. Spiel) oder zwei belastenden Tagen in Folge (zusammen ab 18 P.) setzt sie automatisch eine lockere Regenerationseinheit. Zusätzlich bleibt ein Tag pro Woche als echter <b>Ruhetag</b> frei – der freie Tag nach der höchsten Belastung. Regenerationseinheiten zählen nicht in den Fortschrittsbalken, bringen abgehakt aber Punkte.</p>
-      <p class="info-p"><b>Trainingstage:</b> Im Wochen-Setup lässt sich für jede Woche einzeln festlegen, an welchem Tag Handball, Tabata und Functional Fit stattfinden – die Standardtage unten gelten, solange nichts abweicht.</p>
+      <p class="info-p"><b>Trainingstage:</b> Im Wochen-Setup lässt sich für jede Woche einzeln festlegen, an welchem Tag Handball, Tabata und HIT stattfinden – die Standardtage unten gelten, solange nichts abweicht.</p>
       <p class="info-p"><b>Einheit fällt aus?</b> Als „verpasst" (✕) markieren – die App schlägt am nächsten freien Tag einen passenden Ersatz vor.</p>
       <p class="info-p"><b>Qualität vor Quantität:</b> Erst sauber bewegen, dann Last steigern. Lieber eine Einheit weniger als angeschlagen ins Handballtraining.</p>
     </div>
@@ -504,15 +531,21 @@
     <div class="card">
       <div class="setup-row"><span style="width:110px;">Handball</span><select id="setHbDay"></select></div>
       <div class="setup-row"><span style="width:110px;">Tabata</span><select id="setTbDay"></select></div>
-      <div class="setup-row"><span style="width:110px;">Functional Fit</span><select id="setFfDay"></select></div>
+      <div class="setup-row"><span style="width:110px;">HIT</span><select id="setFfDay"></select></div>
     </div>
     <h2>Punktesystem</h2>
     <div class="card">
-      <p class="info-p">Jede Aktivität zählt: <b>15-Minuten-Blöcke × Punkte pro Block</b> (nach MET-Wert, ca. 1,0 bis 3,4) ergeben Punkte für dein Wochenziel. Hakst du eine Plan-Einheit ab (✓) – auch eine vorgeschlagene oder eine Regenerationseinheit –, werden die Punkte automatisch gutgeschrieben (⚡); jede Einheit zeigt ihren Punktwert direkt im Wochenplan. Jeden Eintrag kannst du antippen und Aktivität, Datum, Dauer oder Intensität nachträglich ändern. Zusätzliche Bewegung (Spazieren, Rad zur Arbeit …) trägst du im Punkte-Tab ein. Am Ende der Woche exportierst du dort den Wochenbericht als Markdown fürs Second Brain.</p>
+      <p class="info-p">Jede Aktivität zählt: <b>Dauer in 15-Minuten-Blöcken × Punkte pro Block</b> (MET-Wert ÷ 3,5). Die Dauer wählst du in 15er-Schritten und korrigierst sie mit − / + minutengenau. Zu den Aktivitäten gibt es die Stufen <b>locker, mittel, intensiv und sehr intensiv</b>. Plan-Einheiten zählen beim Abhaken automatisch (⚡). Jeden Eintrag kannst du antippen und ändern.</p>
+      <p class="info-p"><b>Rad zur Arbeit:</b> ein Eintrag = Hin- und Rückweg (8,8 km, ca. 25 min) und zählt für die 90-Fahrten-Challenge.</p>
+      <p class="info-p"><b>Regeneration</b> (Mobility, Yoga, Sauna, Spaziergang) bringt ebenfalls Punkte.</p>
     </div>
     <h2>Daten</h2>
     <div class="card">
       <p class="info-p muted" style="margin-bottom:10px;">Alle Daten liegen nur lokal auf diesem Gerät (localStorage). Die Punkte-Einträge nutzen denselben Speicher wie der frühere Bewegungstracker – vorhandene Einträge und dein Wochenziel wurden automatisch übernommen.</p>
+      <button class="btn" id="btnBackup">💾 Sicherung speichern</button>
+      <button class="btn secondary" id="btnRestore" style="margin-top:8px;">📂 Sicherung einlesen</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+      <p class="info-p muted" style="margin:8px 0 16px;">Speichert Wochenpläne, Häkchen, Punkte, Challenges und Ziele in einer Datei. Bewahre sie außerhalb des Handys auf, z. B. in deiner Cloud.</p>
       <button class="btn danger" id="btnReset">Alle Daten zurücksetzen</button>
     </div>
   </section>
@@ -532,6 +565,10 @@
     <h3 id="dlgTitle">Eintrag</h3>
     <div class="field">
       <label>Aktivität</label>
+      <select id="dlgType"></select>
+    </div>
+    <div class="field" id="dlgNameWrap">
+      <label>Bezeichnung</label>
       <input type="text" id="dlgActivity">
     </div>
     <div class="field">
@@ -539,19 +576,27 @@
       <input type="date" id="dlgDate">
     </div>
     <div class="field">
-      <label>Dauer (15-Minuten-Blöcke)</label>
+      <label>Dauer in 15-Minuten-Blöcken</label>
       <div class="stepper">
-        <button type="button" id="blockMinus">−</button>
-        <div class="val"><span id="dlgBlocksLabel"></span><small id="dlgMinutesLabel"></small></div>
-        <button type="button" id="blockPlus">+</button>
+        <button type="button" id="blockMinus" aria-label="15 Minuten weniger">−</button>
+        <div class="val"><span id="dlgBlocksLabel"></span></div>
+        <button type="button" id="blockPlus" aria-label="15 Minuten mehr">+</button>
       </div>
     </div>
     <div class="field">
-      <label>Intensität (Punkte pro Block)</label>
-      <select id="dlgInt"></select>
-      <div class="int-custom hidden" id="dlgIntCustomWrap">
+      <label>Einzelne Minuten</label>
+      <div class="stepper">
+        <button type="button" id="minMinus" aria-label="1 Minute weniger">−</button>
+        <div class="val"><span id="dlgMinutesLabel"></span></div>
+        <button type="button" id="minPlus" aria-label="1 Minute mehr">+</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Intensität (Punkte je 15 min)</label>
+      <div class="int-row" id="dlgLevels"></div>
+      <div class="int-custom">
         <input type="number" id="dlgIntCustom" step="0.01" min="0.1" max="10" inputmode="decimal">
-        <span>Punkte pro 15-min-Block</span>
+        <span>eigener Wert möglich</span>
       </div>
       <div class="preview-pts" id="dlgPreview"></div>
     </div>
@@ -577,6 +622,20 @@
   </div>
 </dialog>
 
+<dialog id="yearDialog">
+  <div class="dialog-body">
+    <h3>Jahresziel</h3>
+    <div class="field">
+      <label id="yearInputLabel">Punkte im Jahr</label>
+      <input type="number" id="yearInput" min="0" step="50" inputmode="numeric">
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="cancel" id="yearCancel">Abbrechen</button>
+      <button type="button" class="save" id="yearSave">Speichern</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="goalDialog">
   <div class="dialog-body">
     <h3>Wochenziel</h3>
@@ -598,6 +657,9 @@
 
 /* ---------- Workout-Bibliothek ---------- */
 const WORKOUTS = {
+  "hb-a": {"name": "A: Maximalkraft & Zweikampf", "cat": "hbw", "badge": "HANDBALL", "cls": "b-hb", "dur": "~60 min", "met": 2.28, "focus": "60 Minuten Kernprogramm, 30 Minuten optional. RIR 2 = am Satzende wären noch zwei saubere Wiederholungen möglich.", "need": "Kettlebells, Kurzhanteln, Trap-Bar oder Langhantel, Bank, Klimmzugstange, Schlitten, Medizinball, Band, Rudergerät.", "blocks": [{"t": "Warm-up", "info": "8 Min. · erst rudern, dann 2 Runden", "m": 8, "opt": false, "c": "c-slate", "ex": [{"n": "Rudern", "v": "3 Min.", "img": "rudern", "tips": ["Locker starten, zügig enden"]}, {"n": "Ausfallschritt mit Rotation", "v": "5 Wdh. pro Seite", "img": "ausfallrot", "tips": ["Oberkörper über das vordere Bein aufdrehen"]}, {"n": "Band Pull-Aparts", "v": "10 Wdh.", "img": "pullaparts", "tips": ["Arme gestreckt, Schulterblätter zusammen"]}, {"n": "Goblet Squat", "v": "8 Wdh.", "img": "goblet", "tips": ["Kettlebell vor der Brust, Knie folgen den Fußspitzen"]}, {"n": "Leichte Swings", "v": "10 Wdh.", "img": "swings", "tips": ["Kraft aus der Hüfte, die Arme führen nur"]}]}, {"t": "Explosivkraft", "info": "10 Min. · 4 Runden im Wechsel · 60–75 Sek. Pause", "m": 10, "opt": false, "c": "", "ex": [{"n": "Kettlebell Snatch", "v": "4 Wdh. pro Seite · 16–24 kg", "img": "snatch", "tips": ["Hüfte explosiv strecken, Kettlebell nah am Körper", "Oben weich einfangen, Arm gestreckt"]}, {"n": "Medizinball-Rotationswurf", "v": "4 Wdh. pro Seite · 3–5 kg", "img": "rotwurf", "tips": ["Seitlich zur Wand, Schwung aus Bein und Hüfte", "Wirst du langsamer, beende den Satz"]}]}, {"t": "Maximalkraft Beine", "info": "16 Min. · 2–3 Aufwärmsätze · 2–2,5 Min. Pause", "m": 16, "opt": false, "c": "", "ex": [{"n": "Kreuzheben mit Trap-Bar", "v": "4 Sätze × 4 Wdh. · RIR 2", "img": "trapbar", "tips": ["Bauch fest anspannen, Rücken bleibt gerade", "Boden wegdrücken, Hüfte und Schultern steigen gemeinsam", "Rundet der Rücken, Gewicht senken"]}]}, {"t": "Maximalkraft Oberkörper", "info": "14 Min. · 4 Runden im Wechsel · 60–75 Sek. Pause", "m": 14, "opt": false, "c": "", "ex": [{"n": "Kurzhantel-Bankdrücken", "v": "5 Wdh. · RIR 2", "img": "bankdruecken", "tips": ["Schulterblätter nach hinten unten, Füße fest am Boden", "Ellenbogen etwa 45 Grad zum Körper"]}, {"n": "Klimmzüge", "v": "5 Wdh. · RIR 2 · möglichst mit Zusatzgewicht", "img": "klimmzug", "tips": ["Aus dem gestreckten Hang, ohne Schwung", "Brust zur Stange, langsam ablassen"]}]}, {"t": "Zweikampf-Block", "info": "9 Min. · 3 Runden im Wechsel · ca. 75 Sek. Pause", "m": 9, "opt": false, "c": "c-red", "ex": [{"n": "Schlitten schieben", "v": "15 m · schwer", "img": "schlitten", "tips": ["Körper schräg nach vorn, Rumpf fest wie im Zweikampf", "Kurze, kräftige Schritte über den Vorfuß"]}, {"n": "Suitcase Carry", "v": "20 m pro Seite · eine schwere Kettlebell", "img": "suitcase", "tips": ["Schultern bleiben waagerecht", "Ruhig gehen, nicht zur Last hin einknicken"]}, {"n": "Kein Schlitten da? Frontkniebeuge", "v": "8 Wdh. · zwei schwere Kettlebells", "img": "frontsquat", "tips": ["Kettlebells außen auf den Unterarmen, Ellenbogen nah am Körper", "Tief gehen, Brust bleibt oben"]}]}, {"t": "Einbeinige Kraft", "info": "11 Min. · 3 Runden · 60 Sek. Pause", "m": 11, "opt": true, "c": "", "ex": [{"n": "Bulgarian Split Squat", "v": "6 Wdh. pro Seite · Kurzhanteln", "img": "splitsquat", "tips": ["Hinterer Fuß auf der Bank, Druck auf der vorderen Ferse", "Senkrecht absenken, vorderes Knie stabil"]}, {"n": "Einarmiges Kurzhantelrudern", "v": "8 Wdh. pro Seite", "img": "einarmrudern", "tips": ["Rücken gerade, Rumpf nicht verdrehen", "Ellenbogen Richtung Hüfte ziehen"]}]}, {"t": "Verletzungsprophylaxe", "info": "9 Min. · 3 Runden · kurze Pausen", "m": 9, "opt": true, "c": "", "ex": [{"n": "Copenhagen Plank", "v": "20 Sek. pro Seite", "img": "copenhagen", "tips": ["Oberes Bein auf der Bank, unteres frei", "Zu schwer? Knie statt Fuß auflegen"]}, {"n": "Außenrotation am Kabel", "v": "12 Wdh. pro Seite · leicht", "img": "aussenrot", "tips": ["Ellenbogen bleibt am Körper", "Langsam nach außen, kontrolliert zurück"]}, {"n": "Nordic Curls", "v": "4 Wdh. · langsam ablassen", "img": "nordic", "tips": ["Füße fixieren, Hüfte gestreckt", "Mit den Händen abfangen, hochdrücken", "In Spielwochen weglassen, falls ungewohnt"]}]}, {"t": "Sprintintervalle", "info": "10 Min. · 10 Runden", "m": 10, "opt": true, "c": "c-red", "ex": [{"n": "Bike oder Rudergerät", "v": "20 Sek. hart · 40 Sek. locker", "img": "bike", "tips": ["Gleichmäßig hart: Runde 10 so schnell wie Runde 1"]}]}, {"t": "Cool-down", "info": "3 Min. · ca. 30 Sek. pro Seite", "m": 3, "opt": false, "c": "c-slate", "ex": [{"n": "Hüftbeuger", "v": "pro Seite", "img": "hueftbeuger", "tips": ["Gesäß anspannen, Hüfte nach vorn schieben"]}, {"n": "Brust", "v": "pro Seite", "img": "brust", "tips": ["Unterarm anlegen, Körper vom Arm wegdrehen"]}, {"n": "Hintere Schulter", "v": "pro Seite", "img": "schulter", "tips": ["Arm vor der Brust heranziehen, Schulter tief lassen"]}]}]},
+  "hb-b": {"name": "B: Kurz & schwer", "cat": "hbw", "badge": "HANDBALL", "cls": "b-hb", "dur": "~30 min", "met": 2.28, "focus": "30 Minuten Kernprogramm, 15 Minuten optional. Für Tage mit wenig Zeit: alles vorher bereitlegen.", "need": "Zwei gleich schwere Kettlebells, eine leichtere, Kurzhanteln. Optional Klimmzugstange und Kabelzug.", "blocks": [{"t": "Warm-up", "info": "5 Min. · 2 Runden ohne Pause", "m": 5, "opt": false, "c": "c-slate", "ex": [{"n": "Ausfallschritt mit Rotation", "v": "5 Wdh. pro Seite", "img": "ausfallrot", "tips": ["Oberkörper über das vordere Bein aufdrehen"]}, {"n": "Goblet Squat", "v": "8 Wdh. · leichte Kettlebell", "img": "goblet", "tips": ["Kettlebell vor der Brust, Knie folgen den Fußspitzen"]}, {"n": "Leichte Swings", "v": "10 Wdh. · leichte Kettlebell", "img": "swings", "tips": ["Kraft aus der Hüfte, die Arme führen nur"]}]}, {"t": "Explosivkraft", "info": "5 Min. · jede Minute ein Satz", "m": 5, "opt": false, "c": "", "ex": [{"n": "Schwere Kettlebell Swings", "v": "5 Sätze × 8 Wdh. · 24–32 kg", "img": "kbswing", "tips": ["Hüfte explosiv strecken, Bauch und Gesäß fest", "Rest der Minute ist Pause"]}]}, {"t": "Maximalkraft", "info": "12 Min. · 4 Runden im Wechsel · ca. 60 Sek. Pause", "m": 12, "opt": false, "c": "", "ex": [{"n": "Frontkniebeuge mit zwei Kettlebells", "v": "5 Wdh. · RIR 2", "img": "frontsquat", "tips": ["Ellenbogen nah am Körper, Brust bleibt oben", "Zu leicht? 3 Sek. langsam absenken"]}, {"n": "Einarmiger Push Press", "v": "5 Wdh. pro Seite · RIR 2 · Kurzhantel", "img": "pushpress", "tips": ["Kurz in die Knie, dann explosiv nach oben", "Rippen unten halten, kein Hohlkreuz"]}]}, {"t": "Zweikampf-Block", "info": "6 Min. · 3 Runden im Wechsel · ca. 45 Sek. Pause", "m": 6, "opt": false, "c": "c-red", "ex": [{"n": "Renegade Row", "v": "5 Wdh. pro Seite · Kurzhanteln", "img": "renegade", "tips": ["Füße breit, Hüfte dreht nicht mit", "Runde Hanteln können rollen: sechseckige nehmen"]}, {"n": "Suitcase Carry", "v": "20 m pro Seite · eine schwere Kettlebell", "img": "suitcase", "tips": ["Schultern bleiben waagerecht", "Zügig gehen, nicht zur Last hin einknicken"]}]}, {"t": "Zugkraft", "info": "9 Min. · 3 Runden im Wechsel · 60–75 Sek. Pause", "m": 9, "opt": true, "c": "", "ex": [{"n": "Rumänisches Kreuzheben", "v": "8 Wdh. · RIR 2 · Kurzhanteln", "img": "rdl", "tips": ["Hüfte weit nach hinten, Rücken gerade", "Hanteln nah am Bein, Dehnung hinten im Oberschenkel"]}, {"n": "Klimmzüge", "v": "5 Wdh. · RIR 2 · möglichst mit Zusatzgewicht", "img": "klimmzug", "tips": ["Aus dem gestreckten Hang, ohne Schwung", "Brust zur Stange, langsam ablassen"]}]}, {"t": "Rumpf", "info": "6 Min. · 3 Runden · kurze Pausen", "m": 6, "opt": true, "c": "", "ex": [{"n": "Pallof Press", "v": "10 Wdh. pro Seite · Kabelzug", "img": "pallof", "tips": ["Kabelzug steht neben dir, Kabel auf Brusthöhe", "Griff mit beiden Händen vor der Brust halten", "Arme nach vorn strecken, 2 Sek. halten, zurück", "Das Kabel zieht dich zur Seite: nicht mitdrehen"]}]}, {"t": "Cool-down", "info": "2 Min. · ca. 20 Sek. pro Seite", "m": 2, "opt": false, "c": "c-slate", "ex": [{"n": "Hüftbeuger", "v": "pro Seite", "img": "hueftbeuger", "tips": ["Gesäß anspannen, Hüfte nach vorn schieben"]}, {"n": "Brust", "v": "pro Seite", "img": "brust", "tips": ["Unterarm anlegen, Körper vom Arm wegdrehen"]}, {"n": "Hintere Schulter", "v": "pro Seite", "img": "schulter", "tips": ["Arm vor der Brust heranziehen, Schulter tief lassen"]}]}]},
+  "hb-c": {"name": "C: Kraft & Stabilität", "cat": "hbw", "badge": "HANDBALL", "cls": "b-hb", "dur": "~60 min", "met": 2.28, "focus": "60 Minuten Kernprogramm, 30 Minuten optional. Im Wechsel mit Workout A.", "need": "Kettlebells, Kurzhanteln, Langhantel mit Rack, Sprungbox, Kabelzug, Bank, Band, Rudergerät oder Bike.", "blocks": [{"t": "Warm-up", "info": "8 Min. · erst rudern, dann 2 Runden", "m": 8, "opt": false, "c": "c-slate", "ex": [{"n": "Rudern oder Bike", "v": "3 Min.", "img": "rudern", "tips": ["Locker starten, zügig enden"]}, {"n": "Einbeinige Hüftbrücke", "v": "6 Wdh. pro Seite", "img": "hueftbruecke", "tips": ["Gesäß anspannen, Becken gerade"]}, {"n": "Seitlicher Ausfallschritt", "v": "5 Wdh. pro Seite", "img": "seitausfall", "tips": ["Hüfte zurück, Fuß bleibt flach"]}, {"n": "Band Pull-Aparts", "v": "10 Wdh.", "img": "pullaparts", "tips": ["Arme gestreckt, Schulterblätter zusammen"]}, {"n": "Leichte Swings", "v": "10 Wdh.", "img": "swings", "tips": ["Kraft aus der Hüfte, die Arme führen nur"]}]}, {"t": "Explosivkraft", "info": "10 Min. · 4 Runden im Wechsel · 60–75 Sek. Pause", "m": 10, "opt": false, "c": "", "ex": [{"n": "Box Jumps", "v": "3 Wdh. · Box etwa kniehoch bis 60 cm", "img": "boxjump", "tips": ["Leise und stabil landen, Knie nach außen", "Herunter steigen, nicht springen"]}, {"n": "Kettlebell Clean und Push Press", "v": "3 Wdh. pro Seite · 16–24 kg", "img": "cleanpress", "tips": ["Vom Boden zur Schulter, dann mit Beinschub hoch", "Jede Wiederholung maximal schnell"]}]}, {"t": "Maximalkraft Beine", "info": "16 Min. · 2–3 Aufwärmsätze · 2–2,5 Min. Pause", "m": 16, "opt": false, "c": "", "ex": [{"n": "Langhantel-Kniebeuge", "v": "4 Sätze × 4 Wdh. · RIR 2", "img": "kniebeuge", "tips": ["Tief einatmen, Bauch fest, Füße flach", "Knie folgen den Fußspitzen", "Im Rack mit Sicherheitsablagen trainieren"]}]}, {"t": "Maximalkraft Oberkörper", "info": "14 Min. · 4 Runden im Wechsel · 60–75 Sek. Pause", "m": 14, "opt": false, "c": "", "ex": [{"n": "Kurzhantel-Schulterdrücken", "v": "5 Wdh. · RIR 2", "img": "schulterdruecken", "tips": ["Gesäß und Bauch fest, kein Hohlkreuz", "Zwickt die Wurfschulter: Bankdrücken stattdessen"]}, {"n": "Vorgebeugtes Kurzhantelrudern", "v": "6 Wdh. · RIR 2", "img": "khrudern", "tips": ["Rücken gerade, Oberkörper bleibt ruhig", "Ellenbogen Richtung Hüfte ziehen"]}]}, {"t": "Zweikampf-Block", "info": "9 Min. · 3 Runden im Wechsel · ca. 75 Sek. Pause", "m": 9, "opt": false, "c": "c-red", "ex": [{"n": "Farmer’s Walk", "v": "30 m · zwei schwere Kettlebells", "img": "farmer", "tips": ["Aufrecht, Schultern tief und waagerecht", "Kurze, schnelle Schritte", "So schwer, dass der Griff am Ende arbeitet"]}, {"n": "Pallof Press (Ansicht von oben)", "v": "8 Wdh. pro Seite · 2 Sek. halten", "img": "pallofoben", "tips": ["Seitlich zum Kabel, Griff vor der Brust", "Arme strecken, ohne dich zum Kabel drehen zu lassen", "Wie im Zweikampf: Druck von der Seite aushalten"]}]}, {"t": "Hüfte und Seitbewegung", "info": "11 Min. · 3 Runden · 60 Sek. Pause", "m": 11, "opt": true, "c": "", "ex": [{"n": "Hip Thrust", "v": "6 Wdh. · RIR 2 · Langhantel", "img": "hipthrust", "tips": ["Schulterblätter auf der Bank, Polster auf die Hüfte", "Oben Gesäß anspannen, nicht ins Hohlkreuz"]}, {"n": "Seitlicher Ausfallschritt", "v": "6 Wdh. pro Seite · Kettlebell", "img": "seitausfallkb", "tips": ["Hüfte weit zurück, das andere Bein gestreckt", "Kräftig zur Mitte zurückdrücken"]}]}, {"t": "Verletzungsprophylaxe", "info": "9 Min. · 3 Runden · kurze Pausen", "m": 9, "opt": true, "c": "", "ex": [{"n": "Face Pulls", "v": "12 Wdh. · leicht", "img": "facepull", "tips": ["Griff Richtung Stirn, Ellenbogen hoch", "Schulterblätter nach hinten ziehen"]}, {"n": "Seitstütz", "v": "25 Sek. pro Seite", "img": "seitstuetz", "tips": ["Ellenbogen unter der Schulter", "Körper bildet eine gerade Linie"]}, {"n": "Einbeiniges rumän. Kreuzheben", "v": "6 Wdh. pro Seite · leichte Kettlebell", "img": "einbeinrdl", "tips": ["Standknie leicht gebeugt, Hüfte gerade", "Langsam, stabil im Sprunggelenk"]}]}, {"t": "Sprintintervalle", "info": "10 Min. · 10 Runden", "m": 10, "opt": true, "c": "c-red", "ex": [{"n": "Rudergerät oder Bike", "v": "15 Sek. maximal · 45 Sek. locker", "img": "rudern", "tips": ["Kürzer und schneller als in Workout A"]}]}, {"t": "Cool-down", "info": "3 Min. · ca. 30 Sek. pro Seite", "m": 3, "opt": false, "c": "c-slate", "ex": [{"n": "Hüftbeuger", "v": "pro Seite", "img": "hueftbeuger", "tips": ["Gesäß anspannen, Hüfte nach vorn schieben"]}, {"n": "Brust", "v": "pro Seite", "img": "brust", "tips": ["Unterarm anlegen, Körper vom Arm wegdrehen"]}, {"n": "Hintere Schulter", "v": "pro Seite", "img": "schulter", "tips": ["Arm vor der Brust heranziehen, Schulter tief lassen"]}]}]},
   "gym-a": { name: "Gym: Ganzkörper Kraft A", cat: "gym", badge: "GYM", cls: "b-gym", dur: "~60 min", met: 2.28,
     focus: "Beine & Druck – Basis für Sprünge, Antritte und Zweikampf.",
     items: [["Aufwärmen", "10 min Rad/Rudern + Mobility"], ["Kniebeuge", "4 × 6"], ["Bankdrücken", "4 × 6"], ["Ausfallschritte", "3 × 8 je Bein"], ["Schulterdrücken (KH)", "3 × 10"], ["Plank-Varianten", "3 × 45 s"], ["Dehnen", "5 min"]] },
@@ -645,9 +707,27 @@ const WORKOUTS = {
     items: [["Radfahren", "45–60 min gemütlich"]] }
 };
 
-const CATS = [["alle", "Alle"], ["gym", "Gym"], ["lauf", "Laufen"], ["ath", "Athletik"], ["regen", "Regeneration"]];
+const CATS = [["alle", "Alle"], ["hbw", "Meine Workouts"], ["gym", "Gym"], ["lauf", "Laufen"], ["ath", "Athletik"], ["regen", "Regeneration"]];
 const DAY_NAMES = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 const DAY_SHORT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+
+/* Workout-Ansicht: Handball-Workouts mit Skizzen, sonst Liste */
+function woDetail(wo) {
+  if (!wo.blocks) {
+    return '<div class="focus">' + esc(wo.focus) + "</div><ul>" +
+      wo.items.map(x => "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>").join("") + "</ul>";
+  }
+  const core = wo.blocks.filter(b => !b.opt);
+  let h = '<div class="focus">' + esc(wo.focus) + "<br><b>Das brauchst du:</b> " + esc(wo.need) + "</div>";
+  h += '<div class="timebar">' + core.map(b => '<i class="' + b.c + '" style="flex:' + b.m + '">' + b.m + "</i>").join("") + "</div>";
+  // Reihenfolge wie im Handout: optionale Blöcke stehen vor dem Cool-down
+  wo.blocks.forEach((b, i) => {
+    h += '<div class="wb-head ' + b.c + '"><b>' + (i + 1) + " " + esc(b.t) + (b.opt ? " (optional)" : "") + "</b><span>" + esc(b.info) + "</span></div>";
+    h += b.ex.map(x => '<div class="ex"><img loading="lazy" src="img/' + x.img + '.png" alt="Skizze ' + esc(x.n) + '"><b>' + esc(x.n) +
+      "</b><em>" + esc(x.v) + "</em><ul>" + x.tips.map(t => "<li>" + esc(t) + "</li>").join("") + "</ul></div>").join("");
+  });
+  return h;
+}
 
 /* ---------- State ---------- */
 const KEY = "hbfit-v1";
@@ -751,15 +831,15 @@ function buildPlan(cfg) {
   if (cfg.hb) days[set.hbDay].push(sessFix("handball", "Handballtraining", "90 min · Mannschaftstraining", "HANDBALL", "b-hb"));
   else days[set.hbDay].push(sessSugg("ersatz-hb", "athletik", ["athletik", "lauf-1515", "lauf-sprint"], "Kein Handball – handballspezifischer Ersatz"));
 
-  // Functional Fitness
+  // HIT
   if (cfg.ff) {
-    const s = sessFix("functional", "Functional Fitness", "60 min · funktionelles Ganzkörpertraining", "FUNCTIONAL", "b-ff");
+    const s = sessFix("functional", "HIT", "60 min · High Intensity Training", "HIT", "b-ff");
     if (set.ffDay === dayBefore) s.note = "Spiel morgen: Umfang reduzieren, nicht ausbelasten.";
     days[set.ffDay].push(s);
   } else if (set.ffDay === dayBefore) {
     days[set.ffDay].push(sessSugg("ersatz-ff", "aktivierung", ["aktivierung", "mobility"], "Spiel morgen – nur kurz aktivieren"));
   } else {
-    days[set.ffDay].push(sessSugg("ersatz-ff", "gym-a", ["gym-a", "gym-b", "gym-explosiv"], "Kein Functional Fit – Kraft im Gym"));
+    days[set.ffDay].push(sessSugg("ersatz-ff", "hb-a", ["hb-a", "hb-c", "hb-b", "gym-explosiv"], "Kein HIT – Kraft im Gym"));
   }
 
   // Spiel
@@ -775,7 +855,7 @@ function buildPlan(cfg) {
 
   // Wochenend-Ergänzung (Lauf oder Gym), wenn Samstag frei ist
   if (days[5].length === 0) {
-    days[5].push(sessSugg("we-einheit", "lauf-1515", ["lauf-1515", "lauf-ga1", "lauf-fahrtspiel", "lauf-tempo", "gym-a", "gym-praev"], "Ergänzung fürs Wochenende – Laufen oder Gym"));
+    days[5].push(sessSugg("we-einheit", "lauf-1515", ["lauf-1515", "lauf-ga1", "lauf-fahrtspiel", "lauf-tempo", "hb-a", "hb-b", "hb-c", "gym-praev"], "Ergänzung fürs Wochenende – Laufen oder Gym"));
   }
 
   // Regeneration: Tag nach hoher Belastung bzw. nach zwei belastenden Tagen
@@ -827,7 +907,7 @@ function applyErsatz(days, wk) {
   const map = {
     handball: { wid: "athletik", alts: ["athletik", "lauf-1515", "lauf-sprint"], note: "Ersatz für verpasstes Handballtraining" },
     tabata: { wid: "hiit", alts: ["hiit", "gym-explosiv"], note: "Ersatz für verpasstes Tabata" },
-    functional: { wid: "gym-a", alts: ["gym-a", "gym-b", "gym-explosiv"], note: "Ersatz für verpasstes Functional Fit" }
+    functional: { wid: "hb-b", alts: ["hb-b", "hb-a", "hb-c", "gym-explosiv"], note: "Ersatz für verpasstes HIT" }
   };
   const hints = [];
   for (let i = 0; i < 7; i++) {
@@ -871,7 +951,7 @@ function renderWoche() {
   const { w } = isoWeek(mon);
   const sun = new Date(mon); sun.setDate(sun.getDate() + 6);
   document.getElementById("wTitle").textContent = "KW " + w + (weekOffset === 0 ? " · diese Woche" : "");
-  document.getElementById("wRange").textContent = fmtDate(mon) + " – " + fmtDate(sun) + mon.getFullYear();
+  document.getElementById("wRange").textContent = fmtDate(mon) + " – " + fmtDate(sun) + sun.getFullYear();
 
   const cfg = wk.cfg;
   document.getElementById("cfgHb").checked = cfg.hb;
@@ -946,9 +1026,7 @@ function renderWoche() {
       html += '<button class="b-skip" data-st="skip" data-sid="' + s.sid + '" title="Verpasst">✕</button>';
       html += "</div></div>";
       if (open && info.wo) {
-        html += '<div class="sess-detail"><div class="focus">' + esc(info.wo.focus) + "</div><ul>";
-        html += info.wo.items.map(x => "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>").join("");
-        html += "</ul>";
+        html += '<div class="sess-detail">' + woDetail(info.wo);
         if (s.alts && s.alts.length > 1) html += '<button class="alt-btn" data-alt="' + s.sid + '">↻ Alternative anzeigen</button>';
         html += "</div>";
       } else if (open && !info.wo) {
@@ -967,7 +1045,7 @@ function renderWoche() {
     if (wk.st[sid] !== "done" || !sidMeta[sid]) continue;
     const a = entries.find(e => e.auto === key + ":" + sid), m = sidMeta[sid];
     if (!a) syncAutoEntry(key, wk, sid, m);
-    else if (!a.edited && (a.blocks !== m.blocks || a.intensity !== m.intensity || a.date !== m.date || a.activity !== m.activity)) {
+    else if (!a.edited && a.date >= UPDATE_DATE && (a.blocks !== m.blocks || a.intensity !== m.intensity || a.date !== m.date || a.activity !== m.activity)) {
       Object.assign(a, m); BT.save();
     }
   }
@@ -995,7 +1073,7 @@ function renderWoche() {
       let sess = null;
       buildPlan(wk.cfg).forEach(l => l.forEach(s => { if (s.sid === sid) sess = s; }));
       if (!sess) { // Ersatz-Sessions stecken nicht im Basisplan
-        const map = { "nach-handball": ["athletik", "lauf-1515", "lauf-sprint"], "nach-tabata": ["hiit", "gym-explosiv"], "nach-functional": ["gym-a", "gym-b", "gym-explosiv"] };
+        const map = { "nach-handball": ["athletik", "lauf-1515", "lauf-sprint"], "nach-tabata": ["hiit", "gym-explosiv"], "nach-functional": ["hb-b", "hb-a", "hb-c", "gym-explosiv"] };
         sess = { sid, alts: map[sid] || [] };
       }
       const cur = wk.alt[sid] || sess.alts[0];
@@ -1048,15 +1126,22 @@ function renderWorkouts() {
     html += '<div class="card wo-card" data-wo="' + wid + '">';
     html += '<div class="wo-head"><span class="sess-badge ' + wo.cls + '">' + wo.badge + '</span><span class="t">' + esc(wo.name) + '</span><span class="dur">' + esc(wo.dur) + "</span></div>";
     if (openWo[wid]) {
-      html += '<div class="sess-detail" style="margin-top:12px;"><div class="focus">' + esc(wo.focus) + "</div><ul>";
-      html += wo.items.map(x => "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>").join("");
-      html += "</ul></div>";
+      html += '<div class="sess-detail wo-detail">' + woDetail(wo) +
+        '<button class="btn wo-log" data-log="' + wid + '">✓ Als Aktivität eintragen</button></div>';
     }
     html += "</div>";
   }
   document.getElementById("woList").innerHTML = html;
+  // Auf-/Zuklappen nur über die Kopfzeile, damit man beim Training nicht versehentlich zuklappt
   document.querySelectorAll("#woList .wo-card").forEach(el => {
-    el.onclick = () => { openWo[el.dataset.wo] = !openWo[el.dataset.wo]; renderWorkouts(); };
+    el.querySelector(".wo-head").onclick = () => { openWo[el.dataset.wo] = !openWo[el.dataset.wo]; renderWorkouts(); };
+  });
+  document.querySelectorAll("#woList .wo-log").forEach(b => {
+    b.onclick = () => {
+      const wo = WORKOUTS[b.dataset.log], p = woPoints(wo);
+      const type = wo.cat === "lauf" ? "joggen" : wo.cat === "gym" || wo.cat === "hbw" ? "kraft" : "sonst";
+      openEntryDialog(type, { name: wo.name, min: p.blocks * 15, intensity: p.intensity });
+    };
   });
 }
 
@@ -1113,9 +1198,111 @@ function renderJahr() {
     : '<p class="info-p muted">Noch keine Aktivitäten in diesem Jahr.</p>';
 }
 
+/* ---------- Jahresziel & Jahresrückblick ---------- */
+const entryPts = e => e.blocks * e.intensity;
+function yearEntries(y) { return entries.filter(e => e.date.slice(0, 4) === String(y)); }
+function yearPoints(y) { return r2(yearEntries(y).reduce((s, e) => s + entryPts(e), 0)); }
+function yearGoals() { try { return JSON.parse(localStorage.getItem("hb_yeargoal")) || {}; } catch (e) { return {}; } }
+function yearGoal(y) { const g = yearGoals()[y]; return g != null ? g : 1600; }
+/* Anteil des Jahres, der bis heute vergangen ist (0 … 1) */
+function yearShare(y) {
+  const from = new Date(y, 0, 1), to = new Date(y + 1, 0, 1);
+  return Math.min(1, Math.max(0, (Date.now() - from) / (to - from)));
+}
+/* Soll/Ist-Zeile für ein Ziel über ein Kalenderjahr */
+function paceText(y, value, goal, unit) {
+  if (value >= goal) return "🎉 Ziel erreicht!";
+  const share = yearShare(y);
+  if (share === 0) return "Start am 1.1." + y + " – noch " + fmtPts(goal) + " " + unit + ".";
+  if (share === 1) return "Jahr beendet: " + fmtPts(goal - value) + " " + unit + " haben gefehlt.";
+  const diff = Math.round(value - goal * share);
+  if (diff === -1 && unit === "Fahrten") return "⏳ 1 Fahrt hinter dem Soll";
+  if (diff === 1 && unit === "Fahrten") return "✅ 1 Fahrt vor dem Soll";
+  const daysLeft = Math.ceil((new Date(y + 1, 0, 1) - Date.now()) / 86400000);
+  const perWeek = (goal - value) / Math.max(1, daysLeft / 7);
+  return (diff >= 0 ? "✅ " + diff + " " + unit + " vor dem Soll" : "⏳ " + -diff + " " + unit + " hinter dem Soll") +
+    " · ab jetzt Ø " + perWeek.toFixed(1).replace(".", ",") + " pro Woche";
+}
+function bar(v, g) { return '<div class="bar"><i style="width:' + (g ? Math.min(100, Math.round(v / g * 100)) : 0) + '%"></i></div>'; }
+
+function renderYearGoal() {
+  const y = Math.max(statYear, 2027), v = yearPoints(y), g = yearGoal(y);   // Jahresziele gibt es ab 2027
+  document.getElementById("yearGoalCard").innerHTML =
+    '<div class="chal-bar-label" style="margin-top:0;"><span>' + y + '</span><span><b>' + fmtPts(v) + "</b> / " + g + " Punkte</span></div>" + bar(v, g) +
+    '<div class="note-ok">' + paceText(y, v, g, "Punkte") + '</div><button class="alt-btn" id="yearBtn">Ziel ändern</button>';
+  document.getElementById("yearBtn").onclick = () => {
+    document.getElementById("yearInputLabel").textContent = "Punkte im Jahr " + y;
+    document.getElementById("yearInput").value = g;
+    document.getElementById("yearDialog").showModal();
+  };
+}
+
+function reviewStats(y) {
+  const list = yearEntries(y), weeks = {};
+  for (const e of list) {
+    const k = isoDate(mondayOf(parseIso(e.date)));
+    weeks[k] = (weeks[k] || 0) + entryPts(e);
+  }
+  const keys = Object.keys(weeks).sort(), goal = BT.goal();
+  let best = null, hit = 0, streak = 0, maxStreak = 0, prev = null;
+  for (const k of keys) {
+    if (!best || weeks[k] > weeks[best]) best = k;
+    if (weeks[k] >= goal) {
+      hit++;
+      streak = prev && Math.round((parseIso(k) - parseIso(prev)) / 604800000) === 1 ? streak + 1 : 1;
+      prev = k;
+      maxStreak = Math.max(maxStreak, streak);
+    }
+  }
+  const count = ids => list.filter(e => ids.includes(e.type || guessType(e.activity))).length;
+  return { list, pts: yearPoints(y), blocks: list.reduce((s, e) => s + e.blocks, 0),
+    days: new Set(list.map(e => e.date)).size, best, bestPts: best ? weeks[best] : 0, hit, maxStreak,
+    handball: count(["handball", "spiel"]), bike: count(["arbeit"]) };
+}
+
+function renderReview() {
+  const y = statYear, s = reviewStats(y), p = reviewStats(y - 1);
+  document.getElementById("reviewTitle").textContent = "Jahresrückblick " + y;
+  const card = document.getElementById("reviewCard");
+  if (!s.list.length) { card.innerHTML = '<p class="info-p muted">Noch keine Einträge für ' + y + ".</p>"; return; }
+  const row = (ico, t, v) => '<div class="pillar"><div class="ico">' + ico + "</div><div><b>" + v + "</b><p>" + t + "</p></div></div>";
+  const b = parseIso(s.best);
+  let h = row("🏅", "Punkte insgesamt · " + fmtDuration(s.blocks) + " aktiv", fmtPts(s.pts) + " Punkte") +
+    row("📅", "aktive Tage", s.days) +
+    row("🚀", "beste Woche, ab " + fmtLong(b), fmtPts(s.bestPts) + " Punkte") +
+    row("🎯", "Wochen mit erreichtem Wochenziel (" + BT.goal() + " P.) · längste Serie " + s.maxStreak, s.hit) +
+    row("🤾", "× Handball (Training & Spiel)", s.handball);
+  if (s.bike) h += row("🚲", "× mit dem Rad zur Arbeit · " + fmtPts(s.bike * 8.8) + " km", s.bike);
+  if (p.list.length) h += row("📈", "Punkte im Vergleich zu " + (y - 1), (s.pts >= p.pts ? "+" : "−") + fmtPts(Math.abs(s.pts - p.pts)));
+  card.innerHTML = h;
+}
+
+/* Hinweis im Dezember und Januar auf den Rückblick */
+function renderBanner() {
+  const now = new Date(), m = now.getMonth();
+  const y = m === 11 ? now.getFullYear() : now.getFullYear() - 1;
+  const el = document.getElementById("reviewBanner");
+  el.classList.toggle("hidden", !((m === 11 || m === 0) && yearEntries(y).length));
+  el.textContent = "🎉 Dein Jahresrückblick " + y + " ist da – antippen";
+  el.onclick = () => { statYear = y; renderVerlauf(); document.querySelector('nav button[data-tab="verlauf"]').click();
+    document.getElementById("reviewTitle").scrollIntoView(); };
+}
+
+document.getElementById("yearCancel").addEventListener("click", () => document.getElementById("yearDialog").close());
+document.getElementById("yearSave").addEventListener("click", () => {
+  const g = parseInt(document.getElementById("yearInput").value, 10);
+  if (isNaN(g) || g < 0) return;
+  const all = yearGoals(); all[Math.max(statYear, 2027)] = g;
+  localStorage.setItem("hb_yeargoal", JSON.stringify(all));
+  document.getElementById("yearDialog").close();
+  renderVerlauf(); renderPunkte();
+});
+
 /* ---------- Rendering: Verlauf ---------- */
 function renderVerlauf() {
   renderJahr();
+  renderYearGoal();
+  renderReview();
   const keys = Object.keys(S.weeks).sort().reverse();
   let totDone = 0, totHb = 0;
   let html = "";
@@ -1157,33 +1344,48 @@ function renderSettings() {
 }
 
 /* ==================== PUNKTE (ehem. Bewegungstracker) ==================== */
-/* Punkte pro 15-min-Block = MET / 3,5 (MET-Tabelle vom 22.08.2026).
-   e.intensity speichert diesen Wert direkt (kann Dezimalzahlen enthalten). */
-const INTENSITY_LEVELS = [
-  { max: 1.61, name: "Leicht",        color: "var(--int1)" },
-  { max: 2.22, name: "Moderat",       color: "var(--int2)" },
-  { max: 2.82, name: "Intensiv",      color: "var(--int3)" },
-  { max: Infinity, name: "Sehr intensiv", color: "var(--int4)" },
+/* Punkte pro 15-min-Block = MET / 3,5. e.intensity speichert diesen Wert,
+   e.blocks = Minuten / 15 (darf Nachkommastellen haben). */
+const UPDATE_DATE = "2026-12-28";   // ältere Auto-Einträge bleiben, wie sie sind
+const LEVEL_NAMES = ["locker", "mittel", "intensiv", "sehr intensiv"];
+const LEVEL_COLORS = ["var(--int1)", "var(--int2)", "var(--int3)", "var(--int4)"];
+/* lv = Punkte für locker / mittel / intensiv / sehr intensiv; def = Vorauswahl */
+const ACTIVITIES = [
+  { id: "arbeit",   name: "Rad zur Arbeit",    emoji: "🚲", lv: [1.72, 1.94, 2.28, 2.85], def: 1, min: 25, hint: "8,8 km hin & zurück" },
+  { id: "rad",      name: "Fahrradfahren",     emoji: "🚴", lv: [1.72, 2.00, 2.85, 3.43], def: 1, min: 30 },
+  { id: "handball", name: "Handballtraining",  emoji: "🤾", lv: [1.72, 2.28, 2.86, 3.43], def: 0, min: 90 },
+  { id: "spiel",    name: "Handballspiel",     emoji: "🏆", lv: [2.28, 2.86, 3.43, 3.71], def: 2, min: 60 },
+  { id: "hit",      name: "HIT",               emoji: "💥", lv: [2.00, 2.28, 2.57, 3.00], def: 2, min: 60 },
+  { id: "tabata",   name: "Tabata",            emoji: "🔥", lv: [2.00, 2.28, 2.57, 3.00], def: 2, min: 60 },
+  { id: "kraft",    name: "Krafttraining",     emoji: "🏋️", lv: [1.43, 1.72, 2.28, 2.57], def: 2, min: 60 },
+  { id: "joggen",   name: "Joggen",            emoji: "🏃", lv: [2.00, 2.57, 3.00, 3.43], def: 0, min: 45 },
+  { id: "gehen",    name: "Spazierengehen",    emoji: "🚶", lv: [1.00, 1.23, 1.43, 1.80], def: 0, min: 30 },
+  { id: "mobility", name: "Mobility & Dehnen", emoji: "🧘", lv: [0.66, 0.80, 1.00, 1.14], def: 0, min: 20, regen: true },
+  { id: "yoga",     name: "Yoga",              emoji: "🕉️", lv: [0.71, 0.86, 1.14, 1.43], def: 1, min: 45, regen: true },
+  { id: "sauna",    name: "Sauna",             emoji: "🧖", lv: null, fix: 0.43, min: 30, regen: true },
+  { id: "sonst",    name: "Sonstiges …",       emoji: "➕", lv: [1.00, 1.72, 2.57, 3.43], def: 1, min: 30 },
 ];
-function levelOf(intensity) {
-  return INTENSITY_LEVELS.find(l => intensity <= l.max) || INTENSITY_LEVELS[INTENSITY_LEVELS.length - 1];
+const actById = id => ACTIVITIES.find(a => a.id === id) || ACTIVITIES[ACTIVITIES.length - 1];
+function levelIndex(act, intensity) {
+  return act.lv ? act.lv.findIndex(v => Math.abs(v - intensity) < 0.005) : -1;
 }
-// Kompatibel zu bisherigen Aufrufstellen INTENSITIES[e.intensity].{name,color}
-const INTENSITIES = new Proxy({}, { get: (_, key) => levelOf(Number(key)) });
+/* Stufe eines Eintrags: aus der Aktivität, bei alten Einträgen nach Schwellenwert */
+function levelInfo(e) {
+  let i = e.type ? levelIndex(actById(e.type), e.intensity) : -1;
+  if (e.type === "sauna") return { name: "Regeneration", color: LEVEL_COLORS[0] };
+  if (i < 0) i = e.intensity <= 1.61 ? 0 : e.intensity <= 2.22 ? 1 : e.intensity <= 2.82 ? 2 : 3;
+  return { name: LEVEL_NAMES[i], color: LEVEL_COLORS[i] };
+}
+/* Aktivität eines Eintrags ohne type (ältere Daten, Plan-Einheiten) */
+function guessType(name) {
+  const rules = [["arbeit", /arbeit/i], ["spiel", /spiel(?!erisch)|wettkampf/i], ["handball", /handball(?!.*(intervalle|zirkel))/i],
+    ["tabata", /^tabata/i], ["hit", /^hit|functional/i], ["joggen", /jogg|lauf/i], ["rad", /rad/i], ["gehen", /spazier/i],
+    ["mobility", /mobility|foam/i], ["yoga", /yoga/i], ["sauna", /sauna/i], ["kraft", /gym|kraft|klimm|^[abc]:/i]];
+  const hit = rules.find(r => r[1].test(name));
+  return hit ? hit[0] : "sonst";
+}
 function r2(n) { return Math.round(n * 100) / 100; }
 function fmtPts(n) { return r2(n).toString().replace(".", ","); }
-const QUICK_ACTIVITIES = [
-  { name: "Spazierengehen",              emoji: "🚶", intensity: 1.00, blocks: 2 },
-  { name: "Lockeres Handballtraining",   emoji: "🤾", intensity: 1.72, blocks: 6 },
-  { name: "Lockeres Fahrradfahren",      emoji: "🚴", intensity: 1.72, blocks: 2 },
-  { name: "Lockeres Joggen",             emoji: "🏃", intensity: 2.00, blocks: 3 },
-  { name: "Functional Fitness",          emoji: "💪", intensity: 2.28, blocks: 4 },
-  { name: "Tabata",                      emoji: "🔥", intensity: 2.57, blocks: 4 },
-  { name: "Intensives Fahrradfahren",    emoji: "🚵", intensity: 2.85, blocks: 2 },
-  { name: "Intensives Joggen",           emoji: "🏃‍♂️", intensity: 3.00, blocks: 3 },
-  { name: "Intensives Handballtraining (Wettkampfspiel)", emoji: "🏆", intensity: 3.43, blocks: 4 },
-  { name: "Sonstiges …",                 emoji: "➕", intensity: 1.72, blocks: 2 },
-];
 
 // Gleiche localStorage-Schlüssel wie der frühere Bewegungstracker (gleiche Domain) —
 // dessen vorhandene Einträge und das Wochenziel werden dadurch automatisch übernommen.
@@ -1197,7 +1399,7 @@ let entries = BT.load();
 
 function parseIso(s) { const p = s.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
 function fmtDuration(blocks) {
-  const min = blocks * 15;
+  const min = Math.round(blocks * 15);
   if (min < 60) return min + " min";
   const h = Math.floor(min / 60), m = min % 60;
   return m ? h + " h " + m + " min" : h + " h";
@@ -1221,7 +1423,7 @@ function weekPoints(mon) { return r2(weekEntriesFor(mon).reduce((s, e) => s + e.
 const FIX_POINTS = {
   tabata:     { intensity: 2.57, blocks: 4 },
   handball:   { intensity: 1.72, blocks: 6 },
-  functional: { intensity: 2.28, blocks: 4 },
+  functional: { intensity: 2.57, blocks: 4 },
   spiel:      { intensity: 3.43, blocks: 4 },
 };
 /* Blöcke aus der Dauerangabe, Intensität aus dem MET-Wert des Workouts */
@@ -1247,7 +1449,7 @@ function syncAutoEntry(weekKey, wk, sid, meta) {
         id: newId(), date: meta.date, activity: meta.activity,
         blocks: meta.blocks, intensity: meta.intensity, auto: autoKey,
       });
-    } else if (!cur.edited) {
+    } else if (!cur.edited && cur.date >= UPDATE_DATE) {
       Object.assign(cur, meta);
     }
   } else if (cur) {
@@ -1262,7 +1464,7 @@ function renderPunkte() {
   const { w } = isoWeek(mon);
   const sun = new Date(mon); sun.setDate(sun.getDate() + 6);
   document.getElementById("pTitle").textContent = "KW " + w + (weekOffset === 0 ? " · diese Woche" : "");
-  document.getElementById("pRange").textContent = fmtDate(mon) + " – " + fmtDate(sun) + mon.getFullYear();
+  document.getElementById("pRange").textContent = fmtDate(mon) + " – " + fmtDate(sun) + sun.getFullYear();
   document.getElementById("goalVal").textContent = BT.goal();
 
   const list = weekEntriesFor(mon);
@@ -1270,7 +1472,7 @@ function renderPunkte() {
   const blocks = list.reduce((s, e) => s + e.blocks, 0);
   document.getElementById("btPoints").textContent = fmtPts(points);
   document.getElementById("btStats").textContent = list.length
-    ? list.length + " Einheiten · " + fmtDuration(blocks) + " aktiv"
+    ? list.length + (list.length === 1 ? " Einheit · " : " Einheiten · ") + fmtDuration(blocks) + " aktiv"
     : "Noch keine Aktivität";
   const goal = BT.goal();
   const pct = goal ? Math.min(100, Math.round(points / goal * 100)) : 0;
@@ -1278,6 +1480,9 @@ function renderPunkte() {
   document.getElementById("goalHint").textContent = goal
     ? (points >= goal ? "🎉 Wochenziel erreicht!" : pct + " % vom Wochenziel")
     : "";
+
+  const yr = sun.getFullYear(), yp = yearPoints(yr), yg = yearGoal(yr);
+  document.getElementById("yearHint").textContent = yr < 2027 ? "" : "Jahresziel " + yr + ": " + fmtPts(yp) + " / " + yg + " Punkte";
 
   const listEl = document.getElementById("entryList");
   listEl.innerHTML = "";
@@ -1289,13 +1494,13 @@ function renderPunkte() {
     const div = document.createElement("div");
     div.className = "entry";
     div.innerHTML =
-      '<div class="dot" style="background:' + INTENSITIES[e.intensity].color + '"></div>' +
+      '<div class="dot" style="background:' + levelInfo(e).color + '"></div>' +
       '<div class="info"><b></b><span></span></div>' +
       '<div class="pts">' + fmtPts(e.blocks * e.intensity) + ' P.</div>' +
       '<button class="del" aria-label="Löschen">🗑</button>';
     div.querySelector("b").textContent = (e.auto ? "⚡ " : "") + e.activity + (e.edited ? " ✎" : "");
     div.querySelector("span").textContent =
-      weekdayName(d) + ", " + fmtDate(d) + " · " + fmtDuration(e.blocks) + " · " + INTENSITIES[e.intensity].name;
+      weekdayName(d) + ", " + fmtDate(d) + " · " + fmtDuration(e.blocks) + " · " + levelInfo(e).name;
     div.querySelector(".info").addEventListener("click", () => openEditDialog(e));
     div.querySelector(".del").addEventListener("click", () => {
       if (confirm('"' + e.activity + '" löschen?')) {
@@ -1308,30 +1513,28 @@ function renderPunkte() {
 
 /* ---------- Schnellwahl & Eintrag-Dialog ---------- */
 const quickGrid = document.getElementById("quickGrid");
-for (const a of QUICK_ACTIVITIES) {
+for (const a of ACTIVITIES) {
   const btn = document.createElement("button");
-  btn.innerHTML = '<span class="emoji">' + a.emoji + '</span><span><span class="label"></span>' +
-    '<span class="meta">' + INTENSITIES[a.intensity].name + " · " + fmtPts(a.intensity) + " P./Block</span></span>";
+  btn.dataset.act = a.id;
+  const meta = a.hint || (a.regen ? "Regeneration" : "4 Stufen wählbar");
+  btn.innerHTML = '<span class="emoji">' + a.emoji + '</span><span><span class="label"></span><span class="meta">' + meta + "</span></span>";
   btn.querySelector(".label").textContent = a.name;
-  btn.addEventListener("click", () => openEntryDialog(a));
+  btn.addEventListener("click", () => openEntryDialog(a.id));
   quickGrid.appendChild(btn);
 }
 
 const entryDlg = document.getElementById("entryDialog");
-const MET_OPTIONS = QUICK_ACTIVITIES.filter(a => a.name !== "Sonstiges …");
-let dlgState = { blocks: 2, intensity: 1.72, editId: null };
+let dlgState = { type: "sonst", min: 30, intensity: 1.72, editId: null };
+const typeSel = document.getElementById("dlgType");
+const nameInput = document.getElementById("dlgActivity");
+typeSel.innerHTML = ACTIVITIES.map(a => '<option value="' + a.id + '">' + a.emoji + " " + a.name + "</option>").join("");
 
-document.getElementById("dlgInt").innerHTML =
-  MET_OPTIONS.map(a => '<option value="' + a.intensity + '">' + a.emoji + " " + a.name + " · " + fmtPts(a.intensity) + " P.</option>").join("") +
-  '<option value="custom">✏️ Eigener Wert …</option>';
-
-function openEntryDialog(a) {
-  dlgState = { blocks: a.blocks, intensity: a.intensity, editId: null };
-  const isCustom = a.name === "Sonstiges …";
-  document.getElementById("dlgTitle").textContent = isCustom ? "Neue Aktivität" : a.emoji + " " + a.name;
-  const actInput = document.getElementById("dlgActivity");
-  actInput.value = isCustom ? "" : a.name;
-  actInput.parentElement.style.display = isCustom ? "" : "none";
+function openEntryDialog(typeId, preset) {
+  const a = actById(typeId), p = preset || {};
+  dlgState = { type: a.id, min: p.min || a.min, intensity: p.intensity || (a.lv ? a.lv[a.def] : a.fix), editId: null };
+  document.getElementById("dlgTitle").textContent = "Neue Aktivität";
+  typeSel.value = a.id;
+  nameInput.value = p.name || (a.id === "sonst" ? "" : a.name);
   document.getElementById("dlgDelete").classList.add("hidden");
   const today = new Date();
   const mon = viewMonday();
@@ -1339,53 +1542,63 @@ function openEntryDialog(a) {
   document.getElementById("dlgDate").value = isoDate(inView ? today : mon);
   renderDlg();
   entryDlg.showModal();
-  if (isCustom) actInput.focus();
 }
 
 /* Vorhandenen Eintrag bearbeiten */
 function openEditDialog(e) {
-  dlgState = { blocks: e.blocks, intensity: e.intensity, editId: e.id };
+  dlgState = { type: e.type || guessType(e.activity), min: Math.round(e.blocks * 15), intensity: e.intensity, editId: e.id };
   document.getElementById("dlgTitle").textContent = (e.auto ? "⚡ " : "") + "Eintrag bearbeiten";
-  const actInput = document.getElementById("dlgActivity");
-  actInput.value = e.activity;
-  actInput.parentElement.style.display = "";
-  document.getElementById("dlgDate").value = e.date;
+  typeSel.value = dlgState.type;
+  nameInput.value = e.activity;
   document.getElementById("dlgDelete").classList.remove("hidden");
+  document.getElementById("dlgDate").value = e.date;
   renderDlg();
   entryDlg.showModal();
 }
 
 function dlgPreview() {
-  document.getElementById("dlgPreview").textContent =
-    "= " + fmtPts(dlgState.blocks * dlgState.intensity) + " Punkte";
+  document.getElementById("dlgPreview").textContent = "= " + fmtPts(dlgState.min / 15 * dlgState.intensity) + " Punkte";
 }
-
-function renderDlg() {
-  document.getElementById("dlgBlocksLabel").textContent =
-    dlgState.blocks + (dlgState.blocks === 1 ? " Block" : " Blöcke");
-  document.getElementById("dlgMinutesLabel").textContent = fmtDuration(dlgState.blocks);
-  const match = MET_OPTIONS.find(a => Math.abs(a.intensity - dlgState.intensity) < 0.005);
-  document.getElementById("dlgInt").value = match ? String(match.intensity) : "custom";
-  document.getElementById("dlgIntCustomWrap").classList.toggle("hidden", !!match);
-  if (!match) document.getElementById("dlgIntCustom").value = r2(dlgState.intensity);
+function renderDuration() {
+  const b = Math.floor(dlgState.min / 15), rest = dlgState.min % 15;
+  document.getElementById("dlgBlocksLabel").textContent = b + (b === 1 ? " Block" : " Blöcke") + (rest ? " + " + rest + " min" : "");
+  document.getElementById("dlgMinutesLabel").textContent = dlgState.min + " min gesamt";
   dlgPreview();
 }
+function renderDlg() {
+  const a = actById(dlgState.type);
+  const sel = levelIndex(a, dlgState.intensity);
+  document.getElementById("dlgLevels").innerHTML = (a.lv || []).map((v, i) =>
+    '<button type="button" data-lv="' + i + '"' + (i === sel ? ' class="sel"' : "") + "><b>" + fmtPts(v) + "</b>" + LEVEL_NAMES[i] + "</button>").join("");
+  document.querySelectorAll("#dlgLevels button").forEach(btn => {
+    btn.onclick = () => { dlgState.intensity = a.lv[+btn.dataset.lv]; renderDlg(); };
+  });
+  document.getElementById("dlgIntCustom").value = r2(dlgState.intensity);
+  renderDuration();
+}
 
-document.getElementById("dlgInt").addEventListener("change", (e) => {
-  if (e.target.value === "custom") {
-    document.getElementById("dlgIntCustomWrap").classList.remove("hidden");
-    const inp = document.getElementById("dlgIntCustom");
-    inp.value = r2(dlgState.intensity);
-    inp.focus();
-  } else {
-    dlgState.intensity = parseFloat(e.target.value);
-    renderDlg();
-  }
+typeSel.addEventListener("change", () => {
+  const old = actById(dlgState.type), a = actById(typeSel.value);
+  if (!nameInput.value || nameInput.value === old.name) nameInput.value = a.id === "sonst" ? "" : a.name;
+  dlgState.type = a.id;
+  dlgState.intensity = a.lv ? a.lv[a.def] : a.fix;
+  if (!dlgState.editId) dlgState.min = a.min;
+  renderDlg();
 });
 document.getElementById("dlgIntCustom").addEventListener("input", (e) => {
   const v = parseFloat(e.target.value);
-  if (!isNaN(v) && v > 0) { dlgState.intensity = v; dlgPreview(); }
+  if (!isNaN(v) && v > 0) {
+    dlgState.intensity = v;
+    document.querySelectorAll("#dlgLevels button").forEach(b => b.classList.remove("sel"));
+    dlgPreview();
+  }
 });
+for (const [id, step] of [["blockMinus", -15], ["blockPlus", 15], ["minMinus", -1], ["minPlus", 1]]) {
+  document.getElementById(id).addEventListener("click", () => {
+    dlgState.min = Math.min(600, Math.max(1, dlgState.min + step));
+    renderDuration();
+  });
+}
 
 /* Eintrag löschen – bei ⚡-Einträgen auch das Häkchen im Wochenplan lösen */
 function deleteEntry(e) {
@@ -1398,22 +1611,6 @@ function deleteEntry(e) {
   BT.save();
 }
 
-document.getElementById("blockMinus").addEventListener("click", () => {
-  if (dlgState.blocks > 1) {
-    dlgState.blocks--;
-    document.getElementById("dlgBlocksLabel").textContent = dlgState.blocks + (dlgState.blocks === 1 ? " Block" : " Blöcke");
-    document.getElementById("dlgMinutesLabel").textContent = fmtDuration(dlgState.blocks);
-    dlgPreview();
-  }
-});
-document.getElementById("blockPlus").addEventListener("click", () => {
-  if (dlgState.blocks < 40) {
-    dlgState.blocks++;
-    document.getElementById("dlgBlocksLabel").textContent = dlgState.blocks + (dlgState.blocks === 1 ? " Block" : " Blöcke");
-    document.getElementById("dlgMinutesLabel").textContent = fmtDuration(dlgState.blocks);
-    dlgPreview();
-  }
-});
 document.getElementById("dlgDelete").addEventListener("click", () => {
   const e = entries.find(x => x.id === dlgState.editId);
   if (!e || !confirm('"' + e.activity + '" löschen?')) return;
@@ -1423,22 +1620,22 @@ document.getElementById("dlgDelete").addEventListener("click", () => {
 });
 document.getElementById("dlgCancel").addEventListener("click", () => entryDlg.close());
 document.getElementById("dlgSave").addEventListener("click", () => {
-  const activity = document.getElementById("dlgActivity").value.trim();
+  const activity = nameInput.value.trim();
   const date = document.getElementById("dlgDate").value;
   if (!activity) { toast("Bitte Aktivität benennen"); return; }
   if (!date) { toast("Bitte Datum wählen"); return; }
   const edit = dlgState.editId ? entries.find(x => x.id === dlgState.editId) : null;
   if (edit) {
-    Object.assign(edit, { activity, date, blocks: dlgState.blocks, intensity: dlgState.intensity });
+    Object.assign(edit, { activity, date, type: dlgState.type, blocks: dlgState.min / 15, intensity: dlgState.intensity });
     if (edit.auto) edit.edited = true;   // von Hand geändert: nicht mehr automatisch überschreiben
   } else {
-    entries.push({ id: newId(), date, activity, blocks: dlgState.blocks, intensity: dlgState.intensity });
+    entries.push({ id: newId(), date, activity, type: dlgState.type, blocks: dlgState.min / 15, intensity: dlgState.intensity });
   }
   BT.save();
   entryDlg.close();
   weekOffset += Math.round((mondayOf(parseIso(date)) - viewMonday()) / 604800000);
   renderPunkte(); renderWoche(); renderVerlauf();
-  toast(edit ? "Eintrag aktualisiert ✓" : "+" + fmtPts(dlgState.blocks * dlgState.intensity) + " Punkte 💪");
+  toast(edit ? "Eintrag aktualisiert ✓" : "+" + fmtPts(dlgState.min / 15 * dlgState.intensity) + " Punkte 💪");
 });
 
 /* ---------- Ziel-Dialog ---------- */
@@ -1488,7 +1685,7 @@ function buildMarkdown() {
     for (const e of list) {
       const d = parseIso(e.date);
       md += "| " + weekdayName(d) + " | " + fmtDate(d) + " | " + e.activity + " | " +
-        fmtDuration(e.blocks) + " | " + INTENSITIES[e.intensity].name + " (" + fmtPts(e.intensity) + ") | " +
+        fmtDuration(e.blocks) + " | " + levelInfo(e).name + " (" + fmtPts(e.intensity) + ") | " +
         fmtPts(e.blocks * e.intensity) + " |\n";
     }
 
@@ -1608,6 +1805,29 @@ const CHALLENGE = {
   ],
 };
 
+/* Challenge: 90 × mit dem Rad zur Arbeit */
+const BIKE = { year: 2027, target: 90, km: 8.8, min: 25, intensity: 1.94 };
+function bikeDays() {
+  return new Set(yearEntries(BIKE.year).filter(e => e.type === "arbeit").map(e => e.date));
+}
+function bikeCard() {
+  const days = bikeDays(), n = days.size, today = isoDate(new Date());
+  const started = new Date().getFullYear() >= BIKE.year;
+  let h = '<div class="card"><div class="chal-head"><div class="ico">🚲</div><div><b>' + BIKE.target + " × mit dem Rad zur Arbeit</b><p>" +
+    BIKE.year + " · je Fahrt " + fmtPts(BIKE.km) + " km hin & zurück, ca. " + BIKE.min + " min = " + fmtPts(BIKE.min / 15 * BIKE.intensity) + " Punkte</p></div></div>";
+  h += '<div class="chal-bar-label"><span>Fahrten</span><span><b>' + n + "</b> / " + BIKE.target + " · " + fmtPts(n * BIKE.km) + " km</span></div>" + bar(n, BIKE.target);
+  h += '<div class="note-ok">' + paceText(BIKE.year, n, BIKE.target, "Fahrten") + "</div>";
+  h += '<button class="btn" id="bikeToday" style="margin-top:12px;"' + (!started || days.has(today) ? " disabled" : "") + ">" +
+    (days.has(today) ? "✓ Heute schon eingetragen" : "🚲 Heute mit dem Rad gefahren") + "</button></div>";
+  return h;
+}
+function logBikeToday() {
+  entries.push({ id: newId(), date: isoDate(new Date()), activity: actById("arbeit").name, type: "arbeit",
+    blocks: BIKE.min / 15, intensity: BIKE.intensity });
+  BT.save(); renderChallenge(); renderPunkte(); renderWoche(); renderVerlauf();
+  toast("🚲 Fahrt " + bikeDays().size + " von " + BIKE.target);
+}
+
 let openChalWeek = {};
 let openChalSess = {};
 
@@ -1628,7 +1848,7 @@ function renderChallenge() {
       Math.max(0, Math.floor((Date.now() - parseIso(st.start).getTime()) / 604800000)));
   }
 
-  let html = '<div class="card">';
+  let html = bikeCard() + '<h2>Klimmzüge</h2><div class="card">';
   html += '<div class="chal-head"><div class="ico">' + c.icon + '</div><div><b>' + esc(c.name) + '</b><p>' + esc(c.goal) + '</p></div></div>';
   if (st.start) {
     html += '<div class="chal-status">' + (best >= c.target
@@ -1659,7 +1879,7 @@ function renderChallenge() {
   }
 
   html += '<h2>Programm · 3 kurze Einheiten pro Woche</h2>';
-  if (!st.start) html += '<div class="hint-card">Starte die Herausforderung, um Einheiten abzuhaken. Die Einheiten sind kurz – sie passen gut an Tabata, Functional Fit oder einen Ruhetag.</div>';
+  if (!st.start) html += '<div class="hint-card">Starte die Herausforderung, um Einheiten abzuhaken. Die Einheiten sind kurz – sie passen gut an Tabata, HIT oder einen Ruhetag.</div>';
   c.weeks.forEach((w, wi) => {
     const isCur = wi === curWk;
     const open = openChalWeek[wi] !== undefined ? openChalWeek[wi] : (st.start ? isCur : wi === 0);
@@ -1697,6 +1917,8 @@ function renderChallenge() {
   const area = document.getElementById("chalArea");
   area.innerHTML = html;
 
+  const bikeBtn = document.getElementById("bikeToday");
+  if (bikeBtn) bikeBtn.onclick = logBikeToday;
   const startBtn = document.getElementById("chalStart");
   if (startBtn) startBtn.onclick = () => {
     chalState().start = isoDate(new Date());
@@ -1775,6 +1997,57 @@ document.getElementById("chalTestSave").addEventListener("click", () => {
   toast(reps >= CHALLENGE.target ? "🎉 " + CHALLENGE.target + " Klimmzüge – Herausforderung geschafft!" : "Test gespeichert: " + reps + " Wdh. 💪");
 });
 
+/* ---------- Datensicherung ---------- */
+const BACKUP_KEYS = [KEY, "bt_entries", "bt_goal", "hb_yeargoal"];
+function buildBackup() {
+  const data = {};
+  for (const k of BACKUP_KEYS) { const v = localStorage.getItem(k); if (v !== null) data[k] = v; }
+  return JSON.stringify({ app: "handballfit", version: 1, date: isoDate(new Date()), data }, null, 1);
+}
+/* Liest eine Sicherung; wirft bei fremden oder beschädigten Dateien, bevor etwas überschrieben wird */
+function parseBackup(text) {
+  const j = JSON.parse(text);
+  if (!j || j.app !== "handballfit" || !j.data) throw new Error("keine HandballFit-Sicherung");
+  const d = j.data;
+  if (d[KEY] !== undefined && !JSON.parse(d[KEY]).weeks) throw new Error("Wochenpläne beschädigt");
+  if (d.bt_entries !== undefined && !Array.isArray(JSON.parse(d.bt_entries))) throw new Error("Einträge beschädigt");
+  if (d.hb_yeargoal !== undefined) JSON.parse(d.hb_yeargoal);
+  return j;
+}
+function restoreBackup(j) {
+  for (const k of BACKUP_KEYS) {
+    if (typeof j.data[k] === "string") localStorage.setItem(k, j.data[k]);
+    else localStorage.removeItem(k);
+  }
+  location.reload();
+}
+document.getElementById("btnBackup").onclick = async () => {
+  const name = "HandballFit-Sicherung-" + isoDate(new Date()) + ".json";
+  const text = buildBackup();
+  const file = new File([text], name, { type: "application/json" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return; }
+    catch (err) { if (err.name === "AbortError") return; }
+  }
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.click();
+  URL.revokeObjectURL(url);
+  toast("Sicherung heruntergeladen");
+};
+const restoreInput = document.getElementById("restoreFile");
+document.getElementById("btnRestore").onclick = () => restoreInput.click();
+restoreInput.onchange = async () => {
+  const f = restoreInput.files[0];
+  restoreInput.value = "";
+  if (!f) return;
+  let j;
+  try { j = parseBackup(await f.text()); }
+  catch (e) { toast("Diese Datei ist keine gültige Sicherung"); return; }
+  const n = j.data.bt_entries ? JSON.parse(j.data.bt_entries).length : 0;
+  if (confirm("Sicherung vom " + fmtLong(parseIso(j.date)) + " (Einträge: " + n + ") einlesen? Die jetzigen Daten auf diesem Gerät werden ersetzt.")) restoreBackup(j);
+};
+
 /* ---------- Tabs & Setup-Events ---------- */
 document.querySelectorAll("nav button").forEach(b => {
   b.onclick = () => {
@@ -1783,6 +2056,8 @@ document.querySelectorAll("nav button").forEach(b => {
       document.getElementById("tab-" + t).classList.toggle("hidden", t !== b.dataset.tab));
     if (b.dataset.tab === "punkte") renderPunkte();
     if (b.dataset.tab === "challenge") renderChallenge();
+    if (b.dataset.tab === "verlauf") renderVerlauf();
+    if (b.dataset.tab === "woche") renderWoche();
   };
 });
 document.getElementById("wPrev").onclick = () => { weekOffset--; openSess = {}; renderWoche(); renderPunkte(); };
@@ -1818,6 +2093,7 @@ document.getElementById("btnReset").onclick = () => {
     localStorage.removeItem(KEY);
     localStorage.removeItem("bt_entries");
     localStorage.removeItem("bt_goal");
+    localStorage.removeItem("hb_yeargoal");
     S = load(); entries = []; weekOffset = 0; openSess = {};
     renderSettings(); renderWoche(); renderVerlauf(); renderPunkte();
   }
@@ -1830,6 +2106,7 @@ renderPunkte();
 renderChallenge();
 renderWorkouts();
 renderVerlauf();
+renderBanner();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
