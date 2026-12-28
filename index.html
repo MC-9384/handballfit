@@ -734,15 +734,40 @@ const WORKOUTS = {
     items: [["Radfahren", "45–60 min gemütlich"]] }
 };
 
+/* Skizzen zu den Listen-Workouts: [Übung, Umfang, Bild, Tipp] */
+const SKIZZEN = {
+  "gym-a": [["Aufwärmen: Rad/Rudern", "10 min + Mobility", "rudern", "Locker starten, zügig enden."], ["Kniebeuge", "4 × 6", "kniebeuge", "Bauch fest, Knie folgen den Fußspitzen."], ["Bankdrücken", "4 × 6", "bankdruecken", "Schulterblätter nach hinten unten."], ["Ausfallschritte", "3 × 8 je Bein", "ausfallschritt", "Oberkörper aufrecht, vorderes Knie stabil."], ["Schulterdrücken (KH)", "3 × 10", "schulterdruecken", "Gesäß und Bauch fest, kein Hohlkreuz."], ["Plank-Varianten", "3 × 45 s", "plank", "Körper bildet eine gerade Linie."], ["Dehnen", "5 min", "vorbeuge", "Ruhig atmen, nicht wippen."]],
+  "gym-b": [["Aufwärmen: Außenrotation", "10 min + Band", "aussenrot", "Ellenbogen bleibt am Körper."], ["Kreuzheben", "4 × 5", "trapbar", "Rücken gerade, Boden wegdrücken."], ["Klimmzüge", "4 × 6–8", "klimmzug", "Aus dem gestreckten Hang, ohne Schwung."], ["Alternative: Latzug", "4 × 6–8", "latzug", "Stange zur Brust, Schultern tief."], ["Rudern (Kabel/LH)", "3 × 10", "kabelrudern", "Ellenbogen Richtung Hüfte ziehen."], ["Hip Thrust", "3 × 8", "hipthrust", "Oben Gesäß anspannen."], ["Pallof Press", "3 × 10 je Seite", "pallof", "Nicht zum Kabel drehen lassen."], ["Farmer’s Walk", "3 × 30 m", "farmer", "Aufrecht, kurze schnelle Schritte."]],
+  "gym-explosiv": [["Aufwärmen: Sprung-ABC", "10 min", "skipping", "Federnd auf dem Vorfuß."], ["Box Jumps", "4 × 5", "boxjump", "Leise landen, herunter steigen."], ["Kniebeuge (zügig hoch)", "4 × 4 @ ~60 %", "kniebeuge", "Kontrolliert runter, explosiv hoch."], ["Medizinball-Slams", "3 × 8", "slam", "Ganz strecken, dann mit Wucht zu Boden."], ["Medizinball-Stoßwurf", "3 × 6 je Seite", "rotwurf", "Schwung aus Bein und Hüfte."], ["Einbeinige Sprünge", "3 × 5 je Bein", "einbeinsprung", "Stabil landen, Knie nicht einknicken."], ["Core: Plank", "40 s", "plank", "Bauch und Gesäß fest."], ["Core: Seitstütz", "40 s je Seite", "seitstuetz", "Ellenbogen unter der Schulter."], ["Core: Dead Bug", "40 s", "deadbug", "Unterer Rücken bleibt am Boden."]],
+  "gym-praev": [["Aufwärmen: Schulterkreisen", "5 min", "armkreis", "Große, ruhige Kreise, vor und zurück."], ["Außenrotation (Kabel/Band)", "3 × 12 je Seite", "aussenrot", "Langsam nach außen, kontrolliert zurück."], ["Face Pulls", "3 × 15", "facepull", "Griff Richtung Stirn, Ellenbogen hoch."], ["YTW am Schrägbrett", "3 × 8 je Position", "ytw", "Y, T, W – Ansicht von hinten; leicht oder ohne Gewicht."], ["Side Plank", "3 × 30 s je Seite", "seitstuetz", "Körper bildet eine gerade Linie."], ["Dead Bug", "3 × 10 je Seite", "deadbug", "Gegengleich strecken, Rücken am Boden."], ["Foam Rolling", "5–10 min", "roll_ruecken", "Langsam rollen, ruhig atmen."]],
+  "lauf-1515": [["Einlaufen", "10 min locker", "joggen", "Unterhalten muss möglich sein."], ["Steigerungen", "3 ×", "steigerung", "Tempo fließend bis fast maximal."], ["Block 1", "8 min: 15 s schnell / 15 s Trab", "lockerschnell", "Gleichmäßig schnell bis zum Schluss."], ["Pause", "3 min Gehen/Traben", "gehen", "Puls herunterkommen lassen."], ["Block 2", "8 min: 15 s schnell / 15 s Trab", "lockerschnell", "Gleiche Strecke wie in Block 1."], ["Auslaufen", "10 min locker", "joggen", "Ganz ruhig zu Ende laufen."]],
+  "lauf-sprint": [["Einlaufen", "10 min", "joggen", "Locker beginnen."], ["Lauf-ABC", "im Einlaufen", "skipping", "Aktive Arme, federnder Vorfuß."], ["Steigerungsläufe", "4 × 60 m", "steigerung", "Tempo fließend steigern."], ["Sprints", "6–8 × 30 m, Gehpause zurück", "sprint", "Volles Tempo, volle Pause."], ["Flying 20s", "3 × (20 m Anlauf + 20 m Vollgas)", "flying", "Vollgas erst ab der Markierung."], ["Auslaufen", "8 min locker", "joggen", "Ganz ruhig."]],
+  "lauf-fahrtspiel": [["Einlaufen", "10 min locker", "joggen", "Ruhig beginnen."], ["Hauptteil", "20–30 min Tempo frei wechseln", "fahrtspiel", "Z. B. bis zur nächsten Bank schnell."], ["Auslaufen", "5–10 min locker", "gehen", "Austraben oder gehen."]],
+  "lauf-ga1": [["Dauerlauf", "40–50 min gleichmäßig locker", "joggen", "Aufrecht, entspannte Schultern."], ["Optional: Steigerungsläufe", "4 × am Ende", "steigerung", "Locker schnell werden, nicht sprinten."]],
+  "lauf-tempo": [["Einlaufen", "10 min locker", "joggen", "Ruhig beginnen."], ["Tempo", "3 × 8 min zügig", "sprint", "Zügig, aber kontrolliert – kein Sprint."], ["Trabpause", "2 min", "joggen", "Zwischen den Tempoblöcken."], ["Auslaufen", "8 min locker", "gehen", "Austraben."]],
+  "athletik": [["Aufwärmen: Lauf-ABC", "10 min", "skipping", "Aktive Arme, federnder Vorfuß."], ["Sprints", "6 × 20 m", "startpos", "Start kniend, tief, stehend – wechseln."], ["Seitliche Shuffles", "4 × 10 m hin und zurück", "shuffle", "Tief bleiben, Füße nicht kreuzen."], ["Squat Jumps", "3 × 5", "squatjump", "Leise und stabil landen."], ["Ausfallsprünge", "3 × 5", "lungejump", "In der Luft die Beine wechseln."], ["Medizinball-Druckwurf", "3 × 8", "stoss", "Explosiv aus der Brust."], ["Medizinball-Überkopfwurf", "3 × 8", "ueberkopf", "Rumpfspannung, Arme lang."], ["Plank", "3 Runden à 40 s", "plank", "Gerade Linie."], ["Side Plank", "3 Runden à 40 s", "seitstuetz", "Hüfte oben halten."], ["Dead Bug", "3 Runden à 40 s", "deadbug", "Rücken am Boden."], ["Auslaufen", "10 min", "joggen", "Ruhig austraben."], ["Dehnen", "danach", "quaddehnen", "Knie zusammen, Hüfte nach vorn."]],
+  "hiit": [["Aufwärmen", "8–10 min", "joggen", "Locker, auch auf der Stelle."], ["Block 1: Burpees", "20 s / 10 s Pause", "burpee", "Stehen – Hocke – Liegestütz – Sprung."], ["Block 1: Mountain Climbers", "20 s / 10 s Pause", "climber", "Hüfte ruhig, Knie schnell wechseln."], ["Block 2: Squat Jumps", "20 s / 10 s Pause", "squatjump", "Weich landen."], ["Block 2: Shoulder Taps", "20 s / 10 s Pause", "shouldertap", "Becken nicht mitdrehen."], ["Block 3: Skater Jumps", "20 s / 10 s Pause", "skater", "Seitlich springen, einbeinig landen."], ["Block 3: Russian Twists", "20 s / 10 s Pause", "russian", "Rücken lang, aus dem Rumpf drehen."], ["Cool-down: Mobility", "5–8 min", "hueftoeffner", "Ruhig atmen."]],
+  "aktivierung": [["Lockeres Laufen", "10 min", "joggen", "Ganz entspannt."], ["Alternative: Rad", "10 min", "rad", "Leichter Gang."], ["Mobility Hüfte", "ca. 2–3 min", "hueftoeffner", "Weich in die Position bewegen."], ["Mobility Schulter", "ca. 2–3 min", "armkreis", "Große Kreise."], ["Steigerungen", "3 × 40 m", "steigerung", "Nicht bis maximal."], ["Kurze Sprünge/Antritte", "2–3 ×", "spruenge", "Frisch bleiben, nicht auspowern."]],
+  "auslaufen": [["Lauf", "20–30 min sehr locker", "joggen", "Kurze Schritte, ruhiger Atem."], ["Alternative: Rad", "20–30 min sehr locker", "rad", "Leichter Gang."], ["Dehnen", "5–10 min", "quaddehnen", "Ohne Schmerz, ruhig halten."], ["Foam Rolling", "5–10 min", "roll", "Langsam rollen."]],
+  "mobility": [["Foam Rolling: Beine", "8–10 min", "roll", "Waden und Oberschenkel langsam abrollen."], ["Foam Rolling: Rücken", "(in den 8–10 min)", "roll_ruecken", "Oberen Rücken, nicht die Lendenwirbel."], ["Hüftöffner", "3 Übungen à 45 s je Seite", "hueftoeffner", "Zwei Beispiele, dazu Hüftbeuger."], ["Hüftbeuger", "45 s je Seite", "hueftbeuger", "Gesäß anspannen, Hüfte nach vorn."], ["Rotationen", "Brustwirbelsäule", "bws", "Blick folgt der Hand."], ["Katze-Kuh", "Brustwirbelsäule", "katzekuh", "Wirbel für Wirbel rund und hohl."], ["Band-Außenrotation", "Schulter", "aussenrot", "Ellenbogen am Körper."], ["Wandgleiten", "Schulter", "wandgleiten", "Arme an der Wand hochschieben."]],
+  "rad": [["Radfahren", "45–60 min gemütlich", "rad", "Leichter Gang, lockere Schultern."]]
+};
+
 const CATS = [["alle", "Alle"], ["hbw", "Meine Workouts"], ["gym", "Gym"], ["lauf", "Laufen"], ["ath", "Athletik"], ["regen", "Regeneration"]];
 const DAY_NAMES = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 const DAY_SHORT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
-/* Workout-Ansicht: Handball-Workouts mit Skizzen, sonst Liste */
+/* Workout-Ansicht: Handball-Workouts in Blöcken mit Skizzen, sonst Liste mit Skizzen darunter */
+function exCard(n, v, img, tips) {
+  return '<div class="ex"><img loading="lazy" src="img/' + img + '.png" alt="Skizze ' + esc(n) + '"><b>' + esc(n) +
+    "</b><em>" + esc(v) + "</em><ul>" + tips.map(t => "<li>" + esc(t) + "</li>").join("") + "</ul></div>";
+}
 function woDetail(wo) {
   if (!wo.blocks) {
     return '<div class="focus">' + esc(wo.focus) + "</div><ul>" +
-      wo.items.map(x => "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>").join("") + "</ul>";
+      wo.items.map(x => "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>").join("") + "</ul>" +
+      '<div class="wb-head"><b>Skizzen</b></div>' +
+      (SKIZZEN[Object.keys(WORKOUTS).find(k => WORKOUTS[k] === wo)] || []).map(x => exCard(x[0], x[1], x[2], [x[3]])).join("");
   }
   const core = wo.blocks.filter(b => !b.opt);
   let h = '<div class="focus">' + esc(wo.focus) + "<br><b>Das brauchst du:</b> " + esc(wo.need) + "</div>";
@@ -750,8 +775,7 @@ function woDetail(wo) {
   // Reihenfolge wie im Handout: optionale Blöcke stehen vor dem Cool-down
   wo.blocks.forEach((b, i) => {
     h += '<div class="wb-head ' + b.c + '"><b>' + (i + 1) + " " + esc(b.t) + (b.opt ? " (optional)" : "") + "</b><span>" + esc(b.info) + "</span></div>";
-    h += b.ex.map(x => '<div class="ex"><img loading="lazy" src="img/' + x.img + '.png" alt="Skizze ' + esc(x.n) + '"><b>' + esc(x.n) +
-      "</b><em>" + esc(x.v) + "</em><ul>" + x.tips.map(t => "<li>" + esc(t) + "</li>").join("") + "</ul></div>").join("");
+    h += b.ex.map(x => exCard(x.n, x.v, x.img, x.tips)).join("");
   });
   return h;
 }
